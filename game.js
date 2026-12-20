@@ -1,0 +1,263 @@
+const appEl = document.getElementById('app');
+const coreTarget = document.getElementById('core-target');
+const buildingsListEl = document.getElementById('buildings-list');
+const upgradesListEl = document.getElementById('upgrades-list');
+
+coreTarget.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const isCrit = Math.random() < state.critChance;
+  const gain = getClickPower() * (isCrit ? state.critMult : 1);
+
+  state.score += gain;
+  state.totalScore += gain;
+
+  if (!state.isOverclocked) {
+    state.heat = Math.min(100, state.heat + 6.5);
+    if (state.heat >= 100) {
+      state.isOverclocked = true;
+      appEl.classList.add('overclock-active');
+    }
+  }
+
+  coreTarget.classList.remove('tap-anim');
+  void coreTarget.offsetWidth;
+  coreTarget.classList.add('tap-anim');
+
+  const rect = coreZone.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  spawnParticles(x, y, isCrit ? 14 : 7, isCrit);
+  spawnFloatingText(x, y - 15, `+${formatNum(gain)}${isCrit ? '!' : ''}`, isCrit);
+  sfx.playTap(isCrit, state.isOverclocked);
+
+  if (isCrit) {
+    appEl.classList.remove('shake');
+    void appEl.offsetWidth;
+    appEl.classList.add('shake');
+  }
+  updateUI();
+});
+
+function renderBuildings() {
+  buildingsListEl.innerHTML = '';
+  BUILDINGS_CONFIG.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.id = `card-${b.id}`;
+    card.innerHTML = `
+      <div class="item-left">
+        <div class="item-icon" id="icon-${b.id}">❓</div>
+        <div class="item-info">
+          <h4><span id="name-${b.id}">???</span> <span class="item-count" id="count-${b.id}">0</span></h4>
+          <div class="item-desc" id="desc-${b.id}">Неизвестная технология</div>
+        </div>
+      </div>
+      <button class="buy-btn">
+        <span class="buy-qty" id="qty-${b.id}">x1</span>
+        <span id="cost-${b.id}">0</span>
+      </button>
+    `;
+    card.addEventListener('click', () => buyBuilding(b));
+    buildingsListEl.appendChild(card);
+  });
+}
+
+function buyBuilding(b) {
+  const res = state.buyMult === 'max' ? getMaxAffordable(b) : { count: state.buyMult, cost: getBulkCost(b, state.buyMult) };
+  if (state.score >= res.cost) {
+    state.score -= res.cost;
+    state.buildings[b.id] += res.count;
+    sfx.playBuy();
+    updateUI();
+  }
+}
+
+function isUpgradeUnlocked(u) {
+  if (state.purchasedUpgrades[u.id]) return false;
+  if (u.reqBuilding) return state.buildings[u.reqBuilding] >= u.reqLevel;
+  if (u.reqScore) return state.totalScore >= u.reqScore;
+  return true;
+}
+
+function buyUpgrade(u) {
+  if (state.score < u.cost || state.purchasedUpgrades[u.id]) return;
+  state.score -= u.cost;
+  state.purchasedUpgrades[u.id] = true;
+
+  if (u.type === 'crit') {
+    state.critChance = Math.min(0.85, state.critChance + u.chance);
+    state.critMult = Math.max(state.critMult, u.mult);
+  } else if (u.type === 'overclock') {
+    state.overclockMult = Math.max(state.overclockMult, u.val);
+  }
+
+  sfx.playBuy();
+  renderUpgrades();
+  updateUI();
+}
+
+let lastUnlockedCount = -1;
+function renderUpgrades() {
+  const unlocked = UPGRADES_CONFIG.filter(isUpgradeUnlocked);
+  upgradesListEl.innerHTML = unlocked.length === 0
+    ? '<div class="placeholder-msg">Покупайте больше зданий, чтобы открыть новые технологии!</div>'
+    : '';
+
+  unlocked.slice(0, 25).forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.id = `upg-${u.id}`;
+    card.innerHTML = `
+      <div class="item-left">
+        <div class="item-icon">${u.icon || '⚡'}</div>
+        <div class="item-info">
+          <h4>${u.name}</h4>
+          <div class="item-desc">${u.desc}</div>
+        </div>
+      </div>
+      <button class="buy-btn">
+        <span class="buy-qty">Изучить</span>
+        <span>${formatNum(u.cost)}</span>
+      </button>
+    `;
+    card.addEventListener('click', () => buyUpgrade(u));
+    upgradesListEl.appendChild(card);
+  });
+}
+
+function updateUI() {
+  document.getElementById('score-display').textContent = formatNum(state.score);
+  document.getElementById('cps-display').textContent = formatNum(getCps());
+  document.getElementById('cpc-display').textContent = formatNum(getClickPower());
+
+  document.getElementById('overclock-bar').style.width = `${state.heat}%`;
+  document.getElementById('overclock-status').textContent = state.isOverclocked ? '🔥 РЕЖИМ РАЗГОНА (OVERCLOCK)' : 'ТЕМПЕРАТУРА ЯДРА';
+  document.getElementById('overclock-mult').textContent = state.isOverclocked ? `x${state.overclockMult} ДОХОД` : 'x1';
+
+  const eraIdx = getCurrentEra();
+  if (eraIdx !== currentEraIndex) {
+    currentEraIndex = eraIdx;
+    applyEraVisuals(eraIdx, true);
+  }
+
+  const boostBtn = document.getElementById('ad-boost-btn');
+  if (boostBtn) {
+    const left = Math.max(0, Math.ceil((adBoostEndTime - Date.now()) / 1000));
+    boostBtn.textContent = left > 0 ? `⚡ x2 (${left}с)` : '🎬 x2 (2м)';
+    boostBtn.classList.toggle('active', left > 0);
+  }
+
+  let maxUnlockedIndex = 1;
+  BUILDINGS_CONFIG.forEach((b, idx) => {
+    if (state.buildings[b.id] > 0 || state.totalScore >= b.baseCost * 0.35) {
+      maxUnlockedIndex = Math.max(maxUnlockedIndex, idx + 1);
+    }
+  });
+
+  BUILDINGS_CONFIG.forEach((b, idx) => {
+    const card = document.getElementById(`card-${b.id}`);
+    if (idx > maxUnlockedIndex) { card.style.display = 'none'; return; }
+    card.style.display = 'flex';
+
+    const owned = state.buildings[b.id];
+    const isDiscovered = owned > 0 || state.totalScore >= b.baseCost * 0.5;
+    const res = state.buyMult === 'max' ? getMaxAffordable(b) : { count: state.buyMult, cost: getBulkCost(b, state.buyMult) };
+    const mult = getBuildingMult(b.id);
+
+    document.getElementById(`icon-${b.id}`).textContent = isDiscovered ? b.icon : '❓';
+    document.getElementById(`name-${b.id}`).textContent = isDiscovered ? b.name : '???';
+    document.getElementById(`count-${b.id}`).textContent = owned;
+    document.getElementById(`desc-${b.id}`).textContent = isDiscovered
+      ? `+${formatNum(b.baseCps * mult)}/сек` + (b.baseClick > 0 ? ` • +${formatNum(b.baseClick * mult)} клик` : '')
+      : 'Накопите больше FLOPS для анализа';
+    document.getElementById(`qty-${b.id}`).textContent = `x${res.count}`;
+    document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
+
+    card.classList.toggle('can-buy', state.score >= res.cost);
+    card.classList.toggle('locked', state.score < res.cost);
+  });
+
+  const unlocked = UPGRADES_CONFIG.filter(isUpgradeUnlocked);
+  if (unlocked.length !== lastUnlockedCount) {
+    lastUnlockedCount = unlocked.length;
+    renderUpgrades();
+  }
+
+  let affordableUpgrades = 0;
+  unlocked.forEach(u => {
+    const canBuy = state.score >= u.cost;
+    if (canBuy) affordableUpgrades++;
+    const el = document.getElementById(`upg-${u.id}`);
+    if (el) {
+      el.classList.toggle('can-buy', canBuy);
+      el.classList.toggle('locked', !canBuy);
+    }
+  });
+
+  const badge = document.getElementById('upg-badge');
+  badge.style.display = affordableUpgrades > 0 ? 'inline-block' : 'none';
+  badge.textContent = affordableUpgrades;
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    document.querySelector('.buy-controls').style.display = btn.dataset.tab === 'buildings' ? 'flex' : 'none';
+    if (btn.dataset.tab === 'evolution') renderEvolutionTab();
+  });
+});
+
+document.querySelectorAll('.mult-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mult-btn').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    state.buyMult = btn.dataset.mult === 'max' ? 'max' : Number(btn.dataset.mult);
+    updateUI();
+  });
+});
+
+document.getElementById('sound-btn').addEventListener('click', (e) => {
+  state.soundEnabled = !state.soundEnabled;
+  e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
+});
+
+document.getElementById('ad-boost-btn')?.addEventListener('click', watchAdForBoost);
+
+let lastTime = performance.now();
+function gameLoop(now) {
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+
+  const cps = getCps();
+  if (cps > 0) {
+    state.score += cps * dt;
+    state.totalScore += cps * dt;
+  }
+
+  if (state.isOverclocked) {
+    state.heat -= 10 * dt;
+    if (state.heat <= 0) {
+      state.heat = 0;
+      state.isOverclocked = false;
+      appEl.classList.remove('overclock-active');
+    }
+  } else if (state.heat > 0) {
+    state.heat = Math.max(0, state.heat - 14 * dt);
+  }
+
+  updateAndDrawParticles();
+  updateUI();
+  requestAnimationFrame(gameLoop);
+}
+
+loadGame();
+currentEraIndex = getCurrentEra();
+applyEraVisuals(currentEraIndex, false);
+initYandexSDK();
+renderBuildings();
+renderUpgrades();
+updateUI();
+requestAnimationFrame(gameLoop);

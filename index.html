@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Кибер-Ядро: Эволюция ИИ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/sdk.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="currency-box">
+        <div class="currency-label">ВЫЧИСЛЕНИЯ (FLOPS)</div>
+        <div id="score-display" class="score-value">0</div>
+        <div class="stats-row">
+          <span>В сек: <b id="cps-display">0</b></span>
+          <span>•</span>
+          <span>Клик: <b id="cpc-display">1</b></span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="ad-boost-btn" class="boost-btn">🎬 x2 (2м)</button>
+        <button id="sound-btn" class="icon-btn" aria-label="Звук">🔊</button>
+      </div>
+    </header>
+
+    <main id="core-zone" class="core-zone">
+      <canvas id="fx-canvas"></canvas>
+
+      <div class="overclock-container">
+        <div class="overclock-header">
+          <span id="overclock-status">ТЕМПЕРАТУРА ЯДРА</span>
+          <span id="overclock-mult">x1</span>
+        </div>
+        <div class="progress-track">
+          <div id="overclock-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="core-target" class="core-wrapper">
+        <div class="core-ring ring-outer"></div>
+        <div class="core-ring ring-inner"></div>
+        <div class="core-body">
+          <div class="core-chip">
+            <span class="chip-tier" id="tier-badge">MK-I</span>
+            <div class="chip-icon">⚡</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="bottom-panel">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="buildings">Здания</button>
+        <button class="tab-btn" data-tab="upgrades">Технологии <span id="upg-badge" class="badge" style="display:none">0</span></button>
+        <button class="tab-btn" data-tab="evolution">Эволюция</button>
+      </nav>
+
+      <div class="buy-controls">
+        <span>Купить:</span>
+        <button class="mult-btn active" data-mult="1">x1</button>
+        <button class="mult-btn" data-mult="10">x10</button>
+        <button class="mult-btn" data-mult="100">x100</button>
+        <button class="mult-btn" data-mult="max">MAX</button>
+      </div>
+
+      <div id="tab-buildings" class="tab-content active">
+        <div id="buildings-list" class="items-list"></div>
+      </div>
+
+      <div id="tab-upgrades" class="tab-content">
+        <div id="upgrades-list" class="items-list"></div>
+      </div>
+
+      <div id="tab-evolution" class="tab-content">
+        <div id="evolution-panel" class="items-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="upgrades.js"></script>
+  <script src="fx.js"></script>
+  <script src="evolution.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

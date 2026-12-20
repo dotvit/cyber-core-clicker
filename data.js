@@ -1,0 +1,115 @@
+const BUILDINGS_CONFIG = [
+  { id: 'cursor', name: 'Авто-скрипт', icon: '🖱️', baseCost: 15, baseCps: 0.5, baseClick: 0.2, growth: 1.15 },
+  { id: 'cooler', name: 'Медный кулер', icon: '❄️', baseCost: 100, baseCps: 4, baseClick: 1, growth: 1.15 },
+  { id: 'gpu', name: 'Игровая видеокарта', icon: '📼', baseCost: 1100, baseCps: 32, baseClick: 0, growth: 1.15 },
+  { id: 'rig', name: 'Майнинг-риг', icon: '🖥️', baseCost: 12000, baseCps: 260, baseClick: 15, growth: 1.15 },
+  { id: 'server', name: 'Серверная стойка', icon: '🗄️', baseCost: 130000, baseCps: 1400, baseClick: 0, growth: 1.15 },
+  { id: 'datacenter', name: 'Дата-центр', icon: '🏢', baseCost: 1.4e6, baseCps: 7800, baseClick: 120, growth: 1.15 },
+  { id: 'ai_node', name: 'Нейро-кластер', icon: '🧠', baseCost: 2e7, baseCps: 44000, baseClick: 0, growth: 1.15 },
+  { id: 'quantum', name: 'Квантовый кубит', icon: '⚛️', baseCost: 3.3e8, baseCps: 260000, baseClick: 1500, growth: 1.15 },
+  { id: 'supercomp', name: 'Экзо-суперкомпьютер', icon: '🧬', baseCost: 5.1e9, baseCps: 1.6e6, baseClick: 0, growth: 1.15 },
+  { id: 'satellite', name: 'Орбитальный узел', icon: '🛰️', baseCost: 7.5e10, baseCps: 1e7, baseClick: 25000, growth: 1.15 },
+  { id: 'moon_base', name: 'Лунный дата-хаб', icon: '🌑', baseCost: 1e12, baseCps: 6.5e7, baseClick: 0, growth: 1.15 },
+  { id: 'fusion', name: 'Термоядерный ЦОД', icon: '☀️', baseCost: 1.4e13, baseCps: 4.3e8, baseClick: 450000, growth: 1.15 },
+  { id: 'dyson', name: 'Сфера Дайсона', icon: '🌐', baseCost: 1.7e14, baseCps: 2.9e9, baseClick: 0, growth: 1.15 },
+  { id: 'blackhole', name: 'Генератор Чёрной дыры', icon: '🕳️', baseCost: 2.1e15, baseCps: 2.1e10, baseClick: 8e6, growth: 1.15 },
+  { id: 'time_loop', name: 'Хроно-процессор', icon: '⏳', baseCost: 2.6e16, baseCps: 1.5e11, baseClick: 0, growth: 1.15 },
+  { id: 'dark_matter', name: 'Матрица Тёмной материи', icon: '🌌', baseCost: 3.1e17, baseCps: 1.1e12, baseClick: 1.5e8, growth: 1.15 },
+  { id: 'akashic', name: 'Хроники Акаши', icon: '📜', baseCost: 7.1e19, baseCps: 8.3e12, baseClick: 0, growth: 1.15 },
+  { id: 'reality_sim', name: 'Симулятор Реальности', icon: '🔮', baseCost: 1.2e22, baseCps: 6.4e13, baseClick: 3e9, growth: 1.15 },
+  { id: 'multiverse', name: 'Квантовая Мультивселенная', icon: '♾️', baseCost: 1.9e24, baseCps: 5.1e14, baseClick: 0, growth: 1.15 },
+  { id: 'omega_ai', name: 'Сверхразум Омега', icon: '👁️', baseCost: 5.4e26, baseCps: 4.3e15, baseClick: 8e10, growth: 1.15 }
+];
+
+const state = {
+  score: 0,
+  totalScore: 0,
+  baseClickPower: 1,
+  critChance: 0.08,
+  critMult: 4,
+  overclockMult: 5,
+  buyMult: 1,
+  soundEnabled: true,
+  heat: 0,
+  isOverclocked: false,
+  buildings: {},
+  purchasedUpgrades: {}
+};
+
+BUILDINGS_CONFIG.forEach(b => { state.buildings[b.id] = 0; });
+
+const SUFFIXES = [
+  '', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc',
+  'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg',
+  'Uvg', 'Dvg', 'Tvg', 'Qavg', 'Qivg', 'Sxvg', 'Spvg', 'Ocvg', 'Novg', 'Tg'
+];
+
+function formatNum(num) {
+  if (!isFinite(num)) return '∞';
+  if (num < 1000) return Math.floor(num).toString();
+  const tier = Math.floor(Math.log10(num) / 3);
+  if (tier >= SUFFIXES.length) return num.toExponential(2).replace('+', '');
+  const scaled = num / Math.pow(10, tier * 3);
+  return scaled.toFixed(scaled < 10 ? 2 : 1) + SUFFIXES[tier];
+}
+
+function getBuildingMult(buildingId) {
+  let mult = Math.pow(2, Math.floor(state.buildings[buildingId] / 25));
+  for (const u of UPGRADES_CONFIG) {
+    if (state.purchasedUpgrades[u.id] && u.type === 'building' && u.targetId === buildingId) {
+      mult *= u.mult;
+    }
+  }
+  return mult;
+}
+
+function getGlobalMult() {
+  let mult = state.isOverclocked ? state.overclockMult : 1;
+  if (typeof adBoostEndTime !== 'undefined' && Date.now() < adBoostEndTime) mult *= 2;
+  const chipsBonus = 1 + ((state.neuroChips || 0) * 0.1);
+  mult *= chipsBonus;
+  for (const u of UPGRADES_CONFIG) {
+    if (state.purchasedUpgrades[u.id] && u.type === 'global') mult *= u.mult;
+  }
+  return mult;
+}
+
+
+function getCps() {
+  let total = 0;
+  for (const b of BUILDINGS_CONFIG) {
+    const count = state.buildings[b.id];
+    if (count > 0) total += b.baseCps * count * getBuildingMult(b.id);
+  }
+  return total * getGlobalMult();
+}
+
+function getClickPower() {
+  let baseMult = 1;
+  let cpsBonusPct = 0;
+  for (const u of UPGRADES_CONFIG) {
+    if (state.purchasedUpgrades[u.id] && u.type === 'click_cps') {
+      baseMult *= u.mult;
+      cpsBonusPct += u.val;
+    }
+  }
+  let power = state.baseClickPower * baseMult;
+  for (const b of BUILDINGS_CONFIG) {
+    const count = state.buildings[b.id];
+    if (count > 0 && b.baseClick > 0) power += b.baseClick * count * getBuildingMult(b.id);
+  }
+  return (power * getGlobalMult()) + (getCps() * cpsBonusPct);
+}
+
+function getBulkCost(building, amount) {
+  const firstPrice = building.baseCost * Math.pow(building.growth, state.buildings[building.id]);
+  if (amount === 1) return firstPrice;
+  return firstPrice * (Math.pow(building.growth, amount) - 1) / (building.growth - 1);
+}
+
+function getMaxAffordable(building) {
+  const firstPrice = building.baseCost * Math.pow(building.growth, state.buildings[building.id]);
+  if (state.score < firstPrice) return { count: 1, cost: firstPrice };
+  const count = Math.max(1, Math.floor(Math.log(1 + (state.score * (building.growth - 1)) / firstPrice) / Math.log(building.growth)));
+  return { count, cost: getBulkCost(building, count) };
+}

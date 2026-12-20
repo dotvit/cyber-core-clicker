@@ -1,0 +1,158 @@
+const ERAS_CONFIG = [
+  { tier: 'MK-I', name: 'Калькулятор 80-х', icon: '📟', req: 0, color: '#00f0ff', bg: '#132038' },
+  { tier: 'MK-II', name: 'Домашний ПК', icon: '🖥️', req: 2500, color: '#38bdf8', bg: '#0f2942' },
+  { tier: 'MK-III', name: 'Игровая станция', icon: '🎮', req: 75000, color: '#818cf8', bg: '#1e1b4b' },
+  { tier: 'MK-IV', name: 'Майнинг-ангар', icon: '⛏️', req: 2.5e6, color: '#a855f7', bg: '#2e1065' },
+  { tier: 'MK-V', name: 'Облачный ЦОД', icon: '☁️', req: 1e8, color: '#ec4899', bg: '#4a044e' },
+  { tier: 'MK-VI', name: 'Нейро-матрица', icon: '🧠', req: 5e9, color: '#f43f5e', bg: '#4c0519' },
+  { tier: 'MK-VII', name: 'Квантовое ядро', icon: '⚛️', req: 3e11, color: '#f97316', bg: '#431407' },
+  { tier: 'MK-VIII', name: 'Орбитальный ИИ', icon: '🛰️', req: 2e13, color: '#eab308', bg: '#422006' },
+  { tier: 'MK-IX', name: 'Звёздный реактор', icon: '☀️', req: 1.5e15, color: '#84cc16', bg: '#1a2e05' },
+  { tier: 'MK-X', name: 'Сфера Дайсона', icon: '🌐', req: 1e18, color: '#10b981', bg: '#022c22' },
+  { tier: 'MK-XI', name: 'Тёмная Сингулярность', icon: '🕳️', req: 1e21, color: '#06b6d4', bg: '#083344' },
+  { tier: 'OMEGA-XII', name: 'Сверхразум Вселенной', icon: '👁️', req: 1e25, color: '#fbbf24', bg: '#3b2604' }
+];
+
+let currentEraIndex = 0;
+let ysdk = null;
+let lb = null;
+let adBoostEndTime = 0;
+
+function getCurrentEra() {
+  let idx = 0;
+  for (let i = 0; i < ERAS_CONFIG.length; i++) {
+    if (state.totalScore >= ERAS_CONFIG[i].req) idx = i;
+  }
+  return idx;
+}
+
+function applyEraVisuals(idx, isUpgrade = false) {
+  const era = ERAS_CONFIG[idx];
+  document.getElementById('tier-badge').textContent = era.tier;
+  document.querySelector('.chip-icon').textContent = era.icon;
+  document.documentElement.style.setProperty('--accent', era.color);
+  document.documentElement.style.setProperty('--accent-glow', era.color + '77');
+  appEl.style.background = `radial-gradient(circle at 50% 25%, ${era.bg} 0%, var(--bg-dark) 72%)`;
+
+  if (isUpgrade) {
+    sfx.playBuy();
+    appEl.classList.remove('shake');
+    void appEl.offsetWidth;
+    appEl.classList.add('shake');
+  }
+}
+
+// Расчёт Нейро-чипов при Престиже (каждый чип даёт +10% ко всему доходу навсегда)
+function calcPendingChips() {
+  if (state.totalScore < 1e7) return 0;
+  return Math.floor(Math.cbrt(state.totalScore / 1e7));
+}
+
+function doPrestige() {
+  const pending = calcPendingChips();
+  if (pending <= 0) return;
+
+  state.neuroChips = (state.neuroChips || 0) + pending;
+  state.score = 0;
+  state.totalScore = 0;
+  state.heat = 0;
+  state.isOverclocked = false;
+  state.critChance = 0.08;
+  state.critMult = 4;
+  state.overclockMult = 5;
+  state.purchasedUpgrades = {};
+  BUILDINGS_CONFIG.forEach(b => { state.buildings[b.id] = 0; });
+
+  currentEraIndex = 0;
+  applyEraVisuals(0, true);
+  saveGame();
+  renderBuildings();
+  renderUpgrades();
+  updateUI();
+}
+
+function renderEvolutionTab() {
+  const container = document.getElementById('evolution-panel');
+  if (!container) return;
+
+  const era = ERAS_CONFIG[currentEraIndex];
+  const nextEra = ERAS_CONFIG[currentEraIndex + 1];
+  const chips = state.neuroChips || 0;
+  const pending = calcPendingChips();
+
+  container.innerHTML = `
+    <div class="evo-card">
+      <div class="evo-title">Текущая эпоха: <b>${era.tier} — ${era.name}</b></div>
+      <div class="item-desc">${nextEra ? `Следующая эпоха (${nextEra.name}): нужно ${formatNum(nextEra.req)} FLOPS` : 'Достигнута максимальная форма ИИ!'}</div>
+    </div>
+    <div class="evo-card prestige-card">
+      <div class="evo-title">🧬 Престиж (Перезагрузка Ядра)</div>
+      <div class="item-desc">Активные Нейро-чипы: <b>${chips}</b> (+${chips * 10}% ко всему доходу)</div>
+      <div class="item-desc" style="margin-top:4px">При сбросе вы получите: <b style="color:var(--gold)">+${pending} чипов</b> (нужно от 10M FLOPS)</div>
+      <button id="prestige-btn" class="action-btn ${pending > 0 ? 'ready' : ''}" ${pending <= 0 ? 'disabled' : ''}>
+        Сбросить прогресс и забрать +${pending} 🧬
+      </button>
+    </div>
+  `;
+
+  const btn = document.getElementById('prestige-btn');
+  if (btn) btn.addEventListener('click', doPrestige);
+}
+
+// Сохранение и офлайн-прогресс
+function saveGame() {
+  const payload = {
+    score: state.score,
+    totalScore: state.totalScore,
+    buildings: state.buildings,
+    purchasedUpgrades: state.purchasedUpgrades,
+    neuroChips: state.neuroChips || 0,
+    critChance: state.critChance,
+    critMult: state.critMult,
+    overclockMult: state.overclockMult,
+    lastSave: Date.now()
+  };
+  localStorage.setItem('cyber_core_save_v1', JSON.stringify(payload));
+  if (lb) lb.setLeaderboardScore('top_flops', Math.floor(Math.log10(Math.max(1, state.totalScore)) * 1000)).catch(() => {});
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem('cyber_core_save_v1');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    Object.assign(state, saved);
+    if (saved.lastSave) {
+      const offlineSec = Math.min(28800, (Date.now() - saved.lastSave) / 1000); // до 8 часов
+      if (offlineSec > 10) {
+        const offlineGain = getCps() * offlineSec * 0.5;
+        state.score += offlineGain;
+        state.totalScore += offlineGain;
+      }
+    }
+  } catch (e) {}
+}
+
+// Интеграция Яндекс Игры SDK
+function initYandexSDK() {
+  if (typeof YaGames === 'undefined') return;
+  YaGames.init().then(_ysdk => {
+    ysdk = _ysdk;
+    ysdk.features.LoadingAPI?.ready();
+    ysdk.getLeaderboards().then(_lb => { lb = _lb; }).catch(() => {});
+  }).catch(() => {});
+}
+
+function watchAdForBoost() {
+  const activate = () => {
+    adBoostEndTime = Date.now() + 120000; // 2 минуты x2
+    sfx.playBuy();
+  };
+  if (ysdk) {
+    ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: activate } });
+  } else {
+    activate(); // Локальный тест без SDK
+  }
+}
+
+setInterval(saveGame, 15000);
