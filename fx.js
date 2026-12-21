@@ -65,6 +65,7 @@ const coreZone = document.getElementById('core-zone');
 const particles = new Array();
 const shockwaves = new Array();
 const bolts = new Array();
+const floatingTexts = new Array();
 const bgStars = Array.from({ length: 24 }, () => ({
   x: Math.random(),
   y: Math.random(),
@@ -223,7 +224,6 @@ function drawOrbitalDrones(nowSec, cx, cy) {
     ctx.lineTo(cx, cy);
     ctx.stroke();
 
-    // Внешнее мягкое свечение без тяжелого shadowBlur
     ctx.globalAlpha = 0.25;
     ctx.beginPath();
     ctx.arc(dx, dy, radius + 3.5, 0, Math.PI * 2);
@@ -305,22 +305,70 @@ function updateAndDrawParticles() {
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y += ft.vy;
+    ft.vy *= 0.94;
+    ft.alpha -= 0.024;
+    if (ft.alpha <= 0) {
+      floatingTexts.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = ft.alpha;
+    ctx.font = ft.isCrit
+      ? '800 24px -apple-system, BlinkMacSystemFont, sans-serif'
+      : '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = '#05080f';
+    ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+    ctx.fillStyle = ft.isCrit ? '#fbbf24' : '#ffffff';
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
   ctx.globalAlpha = 1;
 }
 
 function spawnFloatingText(x, y, text, isCrit) {
-  if (coreZone.childElementCount > 18) return;
-  const el = document.createElement('div');
-  el.className = 'floating-text' + (isCrit ? ' crit' : '');
-  el.textContent = text;
-  el.style.left = `${x}px`;
-  el.style.top = `${y}px`;
-  coreZone.appendChild(el);
-  setTimeout(() => el.remove(), 750);
+  if (floatingTexts.length > 16) floatingTexts.shift();
+  floatingTexts.push({
+    x,
+    y,
+    vy: isCrit ? -3.4 : -2.6,
+    alpha: 1,
+    text,
+    isCrit
+  });
+}
+
+let iosHapticLabel = null;
+function initIosHaptic() {
+  if (iosHapticLabel || typeof document === 'undefined') return;
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.id = 'ios-haptic-switch';
+  input.setAttribute('switch', '');
+  input.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;';
+
+  const label = document.createElement('label');
+  label.htmlFor = 'ios-haptic-switch';
+  label.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;';
+
+  document.body.appendChild(input);
+  document.body.appendChild(label);
+  iosHapticLabel = label;
 }
 
 function triggerHaptic(ms = 12) {
-  if (state.soundEnabled && navigator.vibrate) {
-    try { navigator.vibrate(ms); } catch (e) {}
+  if (!state.vibroEnabled) return;
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(ms);
+      return;
+    } catch (e) {}
   }
+  try {
+    if (!iosHapticLabel) initIosHaptic();
+    if (iosHapticLabel) iosHapticLabel.click();
+  } catch (e) {}
 }
