@@ -154,16 +154,17 @@ function renderUpgrades() {
   `;
   document.getElementById('buy-all-upg-btn')?.addEventListener('click', buyAllUpgrades);
 
-  unlocked.slice(0, 25).forEach(u => {
+    unlocked.slice(0, 25).forEach(u => {
     const card = document.createElement('div');
     card.className = 'item-card';
     card.id = `upg-${u.id}`;
+    const uText = typeof getUpgradeText === 'function' ? getUpgradeText(u) : { name: u.name, desc: u.desc };
     card.innerHTML = `
       <div class="item-left">
         <div class="item-icon">${u.icon || '⚡'}</div>
         <div class="item-info">
-          <h4>${u.name}</h4>
-          <div class="item-desc">${u.desc}</div>
+          <h4>${uText.name}</h4>
+          <div class="item-desc">${uText.desc}</div>
         </div>
       </div>
       <button class="buy-btn">
@@ -174,6 +175,7 @@ function renderUpgrades() {
     card.addEventListener('click', () => buyUpgrade(u));
     upgradesListEl.appendChild(card);
   });
+
 }
 function updateUI() {
   document.getElementById('score-display').textContent = formatNum(state.score);
