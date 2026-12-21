@@ -1,4 +1,4 @@
-const UPGRADES_CONFIG = [];
+const UPGRADES_CONFIG = new Array();
 
 const CLICK_UPGRADES = new Array(
   { id: 'clk_1', name: 'Механические свитчи', desc: 'Клик +2% от CPS, базовый клик x2', cost: 100, reqScore: 40, type: 'click_cps', val: 0.02, mult: 2 },
@@ -9,19 +9,22 @@ const CLICK_UPGRADES = new Array(
   { id: 'clk_6', name: 'Синхронизация ядра', desc: 'Клик +7% от CPS, базовый клик x8', cost: 6e10, reqScore: 1.5e10, type: 'click_cps', val: 0.07, mult: 8 }
 );
 
-
-const SYSTEM_UPGRADES = [
+const SYSTEM_UPGRADES = new Array(
   { id: 'crit_1', name: 'Разгон шины данных', desc: 'Шанс крита +5%, сила крита x6', cost: 1500, reqScore: 500, type: 'crit', chance: 0.05, mult: 6 },
   { id: 'crit_2', name: 'Жидкий металл', desc: 'Разгон даёт x7 дохода вместо x5', cost: 35000, reqScore: 10000, type: 'overclock', val: 7 },
+  { id: 'syn_1', name: 'Кластерная синергия v1', desc: '+0.5% к доходу ВСЕХ зданий за каждое купленное здание', cost: 50000, reqScore: 20000, type: 'synergy_all', val: 0.005 },
+  { id: 'glob_1', name: 'Оптимизация ядра v2.0', desc: 'Весь доход (CPS и клик) x1.5', cost: 55000, reqScore: 15000, type: 'global', mult: 1.5 },
   { id: 'crit_3', name: 'Предиктивный кэш', desc: 'Шанс крита +7%, сила крита x10', cost: 1.2e6, reqScore: 400000, type: 'crit', chance: 0.07, mult: 10 },
-  { id: 'crit_4', name: 'Криогенное охлаждение', desc: 'Разгон даёт x10 дохода', cost: 9e7, reqScore: 3e7, type: 'overclock', val: 10 },
-  { id: 'crit_5', name: 'Абсолютная точность ИИ', desc: 'Шанс крита +10%, сила крита x18', cost: 1.5e10, reqScore: 5e9, type: 'crit', chance: 0.10, mult: 18 },
-  { id: 'glob_1', name: 'Оптимизация ядра v2.0', desc: 'Весь доход (CPS и клик) x1.5', cost: 50000, reqScore: 15000, type: 'global', mult: 1.5 },
+  { id: 'syn_2', name: 'Нейро-балансировка нагрузки', desc: '+1% к доходу ВСЕХ зданий за каждое купленное здание', cost: 1.5e7, reqScore: 5e6, type: 'synergy_all', val: 0.01 },
   { id: 'glob_2', name: 'Архитектура Нейро-сети', desc: 'Весь доход (CPS и клик) x2', cost: 2.5e7, reqScore: 8e6, type: 'global', mult: 2 },
+  { id: 'crit_4', name: 'Криогенное охлаждение', desc: 'Разгон даёт x10 дохода', cost: 9e7, reqScore: 3e7, type: 'overclock', val: 10 },
   { id: 'glob_3', name: 'Квантовое превосходство', desc: 'Весь доход (CPS и клик) x2.5', cost: 8e9, reqScore: 2e9, type: 'global', mult: 2.5 },
+  { id: 'crit_5', name: 'Абсолютная точность ИИ', desc: 'Шанс крита +10%, сила крита x18', cost: 1.5e10, reqScore: 5e9, type: 'crit', chance: 0.10, mult: 18 },
+  { id: 'syn_3', name: 'Единая шина данных', desc: '+1.5% к доходу ВСЕХ зданий за каждое купленное здание', cost: 5e10, reqScore: 1.5e10, type: 'synergy_all', val: 0.015 },
   { id: 'glob_4', name: 'Синтез Тёмной энергии', desc: 'Весь доход (CPS и клик) x3', cost: 4e12, reqScore: 1e12, type: 'global', mult: 3 },
+  { id: 'syn_4', name: 'Сверхразумная архитектура', desc: '+2.5% к доходу ВСЕХ зданий за каждое купленное здание', cost: 1e15, reqScore: 3e14, type: 'synergy_all', val: 0.025 },
   { id: 'glob_5', name: 'Протокол Бесконечности', desc: 'Весь доход (CPS и клик) x5', cost: 9e15, reqScore: 2e15, type: 'global', mult: 5 }
-];
+);
 
 UPGRADES_CONFIG.push(...CLICK_UPGRADES, ...SYSTEM_UPGRADES);
 
