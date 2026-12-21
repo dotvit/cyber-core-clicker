@@ -55,6 +55,7 @@
         <button class="tab-btn active" data-tab="buildings">Здания</button>
         <button class="tab-btn" data-tab="upgrades">Технологии <span id="upg-badge" class="badge" style="display:none">0</span></button>
         <button class="tab-btn" data-tab="evolution">Эволюция</button>
+        <button class="tab-btn" data-tab="achievements">Ачивки</button>
       </nav>
 
       <div class="buy-controls">
@@ -76,9 +77,13 @@
       <div id="tab-evolution" class="tab-content">
         <div id="evolution-panel" class="items-list"></div>
       </div>
+
+      <div id="tab-achievements" class="tab-content">
+        <div id="ach-summary" class="evo-card" style="margin-bottom:8px; font-size:13px;"></div>
+        <div id="achievements-list" class="items-list"></div>
+      </div>
     </section>
 
-    <!-- МОДАЛЬНОЕ ОКНО ОФЛАЙН-ДОХОДА -->
     <div id="offline-modal" class="modal-backdrop" style="display:none;">
       <div class="modal-card">
         <div class="modal-icon">💤</div>
@@ -89,12 +94,21 @@
         <button id="claim-normal-btn" class="secondary-btn">Забрать обычно</button>
       </div>
     </div>
+
+    <div id="ach-toast" class="ach-toast">
+      <div id="ach-toast-icon" class="ach-toast-icon">🏆</div>
+      <div>
+        <div style="font-size:10px; color:var(--gold); font-weight:800;">ДОСТИЖЕНИЕ ОТКРЫТО (+2%)</div>
+        <div id="ach-toast-title" style="font-size:13px; font-weight:700;">Название</div>
+      </div>
+    </div>
   </div>
 
   <script src="data.js"></script>
   <script src="upgrades.js"></script>
   <script src="fx.js"></script>
   <script src="evolution.js"></script>
+  <script src="achievements.js"></script>
   <script src="events.js"></script>
   <script src="game.js"></script>
 </body>
