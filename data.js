@@ -101,13 +101,21 @@ function getCps() {
 
 function getClickPower() {
   let baseMult = 1;
-  let cpsBonusPct = 0;
+  let cpsBonusPct = 0.03; // Базовые +3% от CPS всегда, чтобы клик не отставал на старте
   for (const u of UPGRADES_CONFIG) {
     if (state.purchasedUpgrades[u.id] && u.type === 'click_cps') {
       baseMult *= u.mult;
       cpsBonusPct += u.val;
     }
   }
+  let power = state.baseClickPower * baseMult;
+  for (const b of BUILDINGS_CONFIG) {
+    const count = state.buildings[b.id];
+    if (count > 0 && b.baseClick > 0) power += b.baseClick * count * getBuildingMult(b.id);
+  }
+  return (power * getGlobalMult()) + (getCps() * cpsBonusPct);
+}
+
   let power = state.baseClickPower * baseMult;
   for (const b of BUILDINGS_CONFIG) {
     const count = state.buildings[b.id];
