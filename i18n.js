@@ -56,13 +56,14 @@ const DICT = {
 };
 
 const EN_NAMES = {
-  cursor: 'Auto-Script', cooler: 'Copper Cooler', gpu: 'Gaming GPU', rig: 'Mining Rig',
-  server: 'Server Rack', datacenter: 'Data Center', ai_node: 'Neural Cluster', quantum: 'Quantum Qubit',
-  supercomp: 'Exascale Supercomputer', satellite: 'Orbital Node', moon_base: 'Lunar Data Hub',
-  fusion: 'Fusion Data Center', dyson: 'Dyson Sphere', blackhole: 'Black Hole Generator',
-  time_loop: 'Chrono-Processor', dark_matter: 'Dark Matter Matrix', akashic: 'Akashic Records',
-  reality_sim: 'Reality Simulator', multiverse: 'Quantum Multiverse', omega_ai: 'Omega Overmind'
+  cursor: 'Auto-Script', cooler: 'Extra Cooler', gpu: 'Gaming GPU', rig: 'Home Mining Rig',
+  server: 'Server Rack', datacenter: 'Colocation Rack', ai_node: 'Dev Team', quantum: 'Private Mini-DC',
+  supercomp: 'Fiber Optic Hub', satellite: 'Cloud Platform', moon_base: 'AI R&D Lab',
+  fusion: 'Microchip Fab', dyson: 'Cryo-Supercomputer', blackhole: 'Subsea Data Center',
+  time_loop: 'Autonomous Neural Net', dark_matter: 'Arctic Mega-DC', akashic: 'Optical Processor',
+  reality_sim: 'Quantum Cluster', multiverse: 'Silicon Tech Park', omega_ai: 'Global Tech Holding'
 };
+
 
 function t(key) {
   return (DICT[currentLang] && DICT[currentLang][key]) || DICT.ru[key] || key;
