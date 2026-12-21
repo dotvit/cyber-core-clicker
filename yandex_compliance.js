@@ -1,92 +1,100 @@
 let isAdPlaying = false;
 let isTabHidden = false;
-let yandexPlayer = null;
 
-// 1. Запрет контекстного меню и выделения (требование для мобильных устройств)
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('selectstart', e => e.preventDefault());
-document.addEventListener('dragstart', e => e.preventDefault());
-
-// 2. Автоматическая пауза звука при сворачивании вкладки или открытии рекламы
 function syncAudioMuteState() {
-  if (typeof sfx === 'undefined' || !sfx.ctx) return;
-  const shouldMute = isAdPlaying || isTabHidden || !state.soundEnabled;
-  if (shouldMute && sfx.ctx.state === 'running') {
-    sfx.ctx.suspend().catch(() => {});
-  } else if (!shouldMute && sfx.ctx.state === 'suspended') {
-    sfx.ctx.resume().catch(() => {});
+  const shouldMute = !state.soundEnabled || isAdPlaying || isTabHidden;
+  if (sfx && sfx.ctx) {
+    if (shouldMute && sfx.ctx.state === 'running') {
+      sfx.ctx.suspend().catch(() => {});
+    } else if (!shouldMute && sfx.ctx.state === 'suspended') {
+      sfx.ctx.resume().catch(() => {});
+    }
   }
 }
 
 document.addEventListener('visibilitychange', () => {
   isTabHidden = document.hidden;
   syncAudioMuteState();
-  if (ysdk && ysdk.features && ysdk.features.GameplayAPI) {
-    if (isTabHidden) {
+  if (typeof ysdk !== 'undefined' && ysdk && ysdk.features && ysdk.features.GameplayAPI) {
+    if (document.hidden) {
       ysdk.features.GameplayAPI.stop();
-    } else if (!isAdPlaying) {
+    } else {
       ysdk.features.GameplayAPI.start();
     }
   }
 });
 
-// 3. Безопасный вызов рекламы с обязательной паузой звука и GameplayAPI
+window.addEventListener('blur', () => {
+  isTabHidden = true;
+  syncAudioMuteState();
+});
+
+window.addEventListener('focus', () => {
+  isTabHidden = false;
+  syncAudioMuteState();
+});
+
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('selectstart', (e) => e.preventDefault());
+
 function showSafeRewardedAd(onRewardCallback) {
-  if (!ysdk) {
-    if (onRewardCallback) onRewardCallback();
+  if (typeof ysdk === 'undefined' || !ysdk || !ysdk.adv) {
+    if (typeof onRewardCallback === 'function') onRewardCallback();
     return;
   }
 
-  isAdPlaying = true;
-  syncAudioMuteState();
-  ysdk.features?.GameplayAPI?.stop();
-
+  let rewarded = false;
   ysdk.adv.showRewardedVideo({
     callbacks: {
       onOpen: () => {
         isAdPlaying = true;
         syncAudioMuteState();
+        if (ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.stop();
       },
       onRewarded: () => {
-        if (onRewardCallback) onRewardCallback();
+        rewarded = true;
       },
       onClose: () => {
         isAdPlaying = false;
         syncAudioMuteState();
-        if (!isTabHidden) ysdk.features?.GameplayAPI?.start();
+        if (ysdk.features && ysdk.features.GameplayAPI && !document.hidden) {
+          ysdk.features.GameplayAPI.start();
+        }
+        if (rewarded && typeof onRewardCallback === 'function') {
+          onRewardCallback();
+        }
       },
       onError: () => {
         isAdPlaying = false;
         syncAudioMuteState();
-        if (!isTabHidden) ysdk.features?.GameplayAPI?.start();
+        if (ysdk.features && ysdk.features.GameplayAPI && !document.hidden) {
+          ysdk.features.GameplayAPI.start();
+        }
       }
     }
   });
 }
 
-// 4. Инициализация игрока Яндекс и облачных сохранений
+let yandexPlayer = null;
 function initYandexPlayerAndCloud() {
-  if (!ysdk) return;
-  ysdk.getPlayer({ scopes: false }).then(_player => {
-    yandexPlayer = _player;
-    return yandexPlayer.getData(['cyber_save']);
-  }).then(data => {
-    if (data && data.cyber_save) {
-      const cloud = data.cyber_save;
-      if ((cloud.totalScore || 0) > (state.totalScore || 0) || (cloud.neuroChips || 0) > (state.neuroChips || 0)) {
-        Object.assign(state, cloud);
-        currentEraIndex = getCurrentEra();
-        applyEraVisuals(currentEraIndex, false);
-        renderBuildings();
-        renderUpgrades();
-        updateUI();
-      }
+  if (typeof ysdk === 'undefined' || !ysdk) return;
+  ysdk.getPlayer({ scopes: false }).then(player => {
+    yandexPlayer = player;
+    return player.getData();
+  }).then(cloudData => {
+    if (cloudData && cloudData.totalScore && cloudData.totalScore > (state.totalScore || 0)) {
+      Object.assign(state, cloudData);
+      currentEraIndex = getCurrentEra();
+      applyEraVisuals(currentEraIndex, false);
+      renderBuildings();
+      renderUpgrades();
+      updateUI();
     }
   }).catch(() => {});
 }
 
 function saveToYandexCloud(payload) {
-  if (yandexPlayer) {
-    yandexPlayer.setData({ cyber_save: payload }, true).catch(() => {});
+  if (yandexPlayer && typeof yandexPlayer.setData === 'function') {
+    yandexPlayer.setData(payload).catch(() => {});
   }
 }
