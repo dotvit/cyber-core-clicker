@@ -186,11 +186,6 @@ html, body {
   margin-top: 6px;
 }
 
-.core-wrapper:active,
-.core-wrapper.tap-anim {
-  transform: scale(0.93);
-}
-
 .core-ring {
   position: absolute;
   border-radius: 50%;
@@ -202,6 +197,7 @@ html, body {
 .ring-outer {
   width: 100%;
   height: 100%;
+  will-change: transform;
   animation: spin 18s linear infinite;
 }
 
@@ -211,6 +207,7 @@ html, body {
   border-style: solid;
   border-color: rgba(0, 240, 255, 0.22);
   border-top-color: var(--accent);
+  will-change: transform;
   animation: spinReverse 10s linear infinite;
 }
 
@@ -275,9 +272,20 @@ html, body {
   width: 132px;
   height: 132px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px var(--accent));
+  will-change: transform;
   animation: spriteFloat 3s ease-in-out infinite;
   pointer-events: none;
+}
+
+/* Полные визуальные эффекты свечения и сжатия Ядра только для ПК с мышкой */
+@media (hover: hover) and (pointer: fine) {
+  .core-wrapper:active,
+  .core-wrapper.tap-anim {
+    transform: scale(0.93);
+  }
+  .era-sprite {
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px var(--accent));
+  }
 }
 
 .era-name-pill {
@@ -293,23 +301,6 @@ html, body {
   z-index: 6;
   pointer-events: none;
 }
-.floating-text {
-  position: absolute;
-  font-weight: 800;
-  font-size: 20px;
-  color: #ffffff;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 10px var(--accent);
-  pointer-events: none;
-  z-index: 20;
-  animation: floatUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.floating-text.crit {
-  font-size: 26px;
-  color: var(--gold);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(251, 191, 36, 0.8);
-}
-
 .bottom-panel {
   flex: 1;
   background: var(--bg-panel);
@@ -772,21 +763,4 @@ html, body {
 @keyframes packetPulse {
   from { transform: scale(0.95) rotate(-6deg); }
   to { transform: scale(1.15) rotate(6deg); }
-}
-
-@keyframes floatUp {
-  0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-  20% { transform: translate(-50%, -14px) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -75px) scale(0.95); }
-}
-
-.shake {
-  animation: screenShake 0.16s ease-in-out;
-}
-
-@keyframes screenShake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-3px, 2px); }
-  50% { transform: translate(3px, -2px); }
-  75% { transform: translate(-2px, -2px); }
 }
