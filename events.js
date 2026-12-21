@@ -32,6 +32,32 @@ document.getElementById('claim-ad-btn')?.addEventListener('click', () => {
   }
 });
 
+function collectPacket(pkt, x, y) {
+  pkt.remove();
+  state.packetsCaught = (state.packetsCaught || 0) + 1;
+
+  if (Math.random() < 0.6) {
+    const bonus = Math.max(getClickPower() * 25, getCps() * 180);
+    state.score += bonus;
+    state.totalScore += bonus;
+    spawnFloatingText(x, y, `ПАКЕТ ДАННЫХ: +${formatNum(bonus)}!`, true);
+  } else {
+    state.heat = 100;
+    state.isOverclocked = true;
+    state.overclockCount = (state.overclockCount || 0) + 1;
+    advanceQuest('overclock', 1);
+    appEl.classList.add('overclock-active');
+    spawnFloatingText(x, y, `ТУРБО-РАЗГОН x${state.overclockMult}!`, true);
+  }
+
+  spawnParticles(x, y, 22, true);
+  sfx.playTap(true, true);
+  appEl.classList.remove('shake');
+  void appEl.offsetWidth;
+  appEl.classList.add('shake');
+  updateUI();
+}
+
 function spawnGoldenPacket() {
   if (getCps() <= 0 && state.totalScore < 50) return;
 
@@ -53,37 +79,23 @@ function spawnGoldenPacket() {
 
   const removeTimer = setTimeout(() => pkt.remove(), 7600);
 
+  let autoTimer = null;
+  if (typeof hasPerk === 'function' && hasPerk('perk_magnet')) {
+    autoTimer = setTimeout(() => {
+      if (pkt.parentElement) {
+        clearTimeout(removeTimer);
+        collectPacket(pkt, coreZone.clientWidth / 2, startY);
+      }
+    }, 4000);
+  }
+
   pkt.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
     clearTimeout(removeTimer);
-    pkt.remove();
-
-    state.packetsCaught = (state.packetsCaught || 0) + 1;
-
+    if (autoTimer) clearTimeout(autoTimer);
     const rect = coreZone.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    if (Math.random() < 0.6) {
-      const bonus = Math.max(getClickPower() * 25, getCps() * 180);
-      state.score += bonus;
-      state.totalScore += bonus;
-      spawnFloatingText(x, y, `ПАКЕТ ДАННЫХ: +${formatNum(bonus)}!`, true);
-    } else {
-      state.heat = 100;
-      state.isOverclocked = true;
-      state.overclockCount = (state.overclockCount || 0) + 1;
-      appEl.classList.add('overclock-active');
-      spawnFloatingText(x, y, `ТУРБО-РАЗГОН x${state.overclockMult}!`, true);
-    }
-
-    spawnParticles(x, y, 22, true);
-    sfx.playTap(true, true);
-    appEl.classList.remove('shake');
-    void appEl.offsetWidth;
-    appEl.classList.add('shake');
-    updateUI();
+    collectPacket(pkt, e.clientX - rect.left, e.clientY - rect.top);
   });
 }
 
