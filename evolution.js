@@ -1,4 +1,4 @@
-const ERAS_CONFIG = [
+const ERAS_CONFIG = new Array(
   { tier: 'MK-I', name: 'Старый калькулятор', icon: '📟', req: 0, color: '#00f0ff', bg: '#132038' },
   { tier: 'MK-II', name: 'Домашний ПК из 2000-х', icon: '🖥️', req: 2500, color: '#38bdf8', bg: '#0f2942' },
   { tier: 'MK-III', name: 'Кастомный игровой ПК', icon: '🎮', req: 75000, color: '#818cf8', bg: '#1e1b4b' },
@@ -11,8 +11,7 @@ const ERAS_CONFIG = [
   { tier: 'MK-X', name: 'Оптический фотонный чип', icon: '💎', req: 1e18, color: '#10b981', bg: '#022c22' },
   { tier: 'MK-XI', name: 'Квантовый криостат', icon: '⚛️', req: 1e21, color: '#06b6d4', bg: '#083344' },
   { tier: 'OMEGA-XII', name: 'Главное Ядро Технопарка', icon: '🏛️', req: 1e25, color: '#fbbf24', bg: '#3b2604' }
-];
-
+);
 
 let currentEraIndex = 0;
 let ysdk = null;
@@ -30,6 +29,9 @@ function getCurrentEra() {
 function applyEraVisuals(idx, isUpgrade = false) {
   const era = ERAS_CONFIG[idx];
   document.getElementById('tier-badge').textContent = era.tier;
+  const nameLabel = document.getElementById('era-name-label');
+  if (nameLabel) nameLabel.textContent = `${era.tier} • ${era.name}`;
+
   document.documentElement.style.setProperty('--accent', era.color);
   document.documentElement.style.setProperty('--accent-glow', era.color + '77');
   appEl.style.background = `radial-gradient(circle at 50% 25%, ${era.bg} 0%, var(--bg-dark) 72%)`;
@@ -52,7 +54,6 @@ function applyEraVisuals(idx, isUpgrade = false) {
     appEl.classList.add('shake');
   }
 }
-
 
 function calcPendingChips() {
   if (state.totalScore < 1e7) return 0;
@@ -191,7 +192,6 @@ function initYandexSDK() {
     if (typeof initYandexPlayerAndCloud === 'function') initYandexPlayerAndCloud();
   }).catch(() => {});
 }
-
 
 function watchAdForBoost() {
   const activate = () => {
