@@ -14,7 +14,7 @@ jobs:
 
       - name: Проверка наличия всех файлов проекта
         run: |
-          FILES="index.html style.css data.js upgrades.js fx.js evolution.js achievements.js events.js game.js"
+          FILES="index.html style.css data.js upgrades.js fx.js evolution.js meta.js achievements.js events.js game.js"
           for f in $FILES; do
             if [ ! -f "$f" ]; then
               echo "❌ ОШИБКА: Не найден файл $f"
@@ -33,7 +33,7 @@ jobs:
       - name: Проверка подключения SDK и скриптов в index.html
         run: |
           grep -q '/sdk.js' index.html || (echo "❌ Нет /sdk.js в index.html" && exit 1)
-          for js in data.js upgrades.js fx.js evolution.js achievements.js events.js game.js; do
+          for js in data.js upgrades.js fx.js evolution.js meta.js achievements.js events.js game.js; do
             grep -q "$js" index.html || (echo "❌ Скрипт $js не подключен в index.html" && exit 1)
           done
           echo "✅ Все скрипты корректно подключены в index.html"
