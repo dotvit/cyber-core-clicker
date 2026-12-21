@@ -660,3 +660,57 @@ html, body {
   50% { transform: translate(3px, -2px); }
   75% { transform: translate(-2px, -2px); }
 }
+.desktop-bg-flow {
+  display: none;
+}
+
+@media (min-width: 621px) {
+  body {
+    background: radial-gradient(circle at 50% 50%, #0d1526 0%, #05080f 100%);
+  }
+  #app {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  }
+  .desktop-bg-flow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-float-item {
+    position: absolute;
+    bottom: -100px;
+    opacity: 0.22;
+    filter: blur(1.5px) drop-shadow(0 0 12px var(--accent));
+    animation: floatBgUp linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-float-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+@keyframes floatBgUp {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.24;
+  }
+  85% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translateY(-115vh) rotate(25deg) scale(1.1);
+    opacity: 0;
+  }
+}
