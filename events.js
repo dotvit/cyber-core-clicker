@@ -28,11 +28,10 @@ document.getElementById('claim-ad-btn')?.addEventListener('click', () => {
   if (ysdk) {
     ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: () => claimOffline(2) } });
   } else {
-    claimOffline(2); // Тест без SDK
+    claimOffline(2);
   }
 });
 
-// === ЗОЛОТЫЕ ПАКЕТЫ ДАННЫХ (GOLDEN PACKETS) ===
 function spawnGoldenPacket() {
   if (getCps() <= 0 && state.totalScore < 50) return;
 
@@ -60,11 +59,12 @@ function spawnGoldenPacket() {
     clearTimeout(removeTimer);
     pkt.remove();
 
+    state.packetsCaught = (state.packetsCaught || 0) + 1;
+
     const rect = coreZone.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    // 60% шанс на мгновенный куш (доход за 3 минуты), 40% шанс на мгновенный Разгон
     if (Math.random() < 0.6) {
       const bonus = Math.max(getClickPower() * 25, getCps() * 180);
       state.score += bonus;
@@ -73,6 +73,7 @@ function spawnGoldenPacket() {
     } else {
       state.heat = 100;
       state.isOverclocked = true;
+      state.overclockCount = (state.overclockCount || 0) + 1;
       appEl.classList.add('overclock-active');
       spawnFloatingText(x, y, `ТУРБО-РАЗГОН x${state.overclockMult}!`, true);
     }
@@ -86,7 +87,6 @@ function spawnGoldenPacket() {
   });
 }
 
-// Спавн золотого пакета каждые 65–110 секунд
 function scheduleNextPacket() {
   const delay = (65 + Math.random() * 45) * 1000;
   setTimeout(() => {
