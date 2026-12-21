@@ -1,8 +1,8 @@
 const BUILDINGS_CONFIG = new Array(
-  { id: 'cursor', name: 'Авто-скрипт', icon: '🖱️', baseCost: 15, baseCps: 0.5, baseClick: 0.2, growth: 1.15 },
-  { id: 'cooler', name: 'Дополнительный кулер', icon: '❄️', baseCost: 100, baseCps: 4, baseClick: 1, growth: 1.15 },
-  { id: 'gpu', name: 'Игровая видеокарта', icon: '📼', baseCost: 1100, baseCps: 32, baseClick: 0, growth: 1.15 },
-  { id: 'rig', name: 'Домашний майнинг-риг', icon: '🖥️', baseCost: 12000, baseCps: 260, baseClick: 15, growth: 1.15 },
+  { id: 'cursor', name: 'Авто-скрипт', icon: '🖱️', baseCost: 25, baseCps: 0.3, baseClick: 0.2, growth: 1.15 },
+  { id: 'cooler', name: 'Дополнительный кулер', icon: '❄️', baseCost: 180, baseCps: 2.5, baseClick: 1, growth: 1.15 },
+  { id: 'gpu', name: 'Игровая видеокарта', icon: '📼', baseCost: 1600, baseCps: 22, baseClick: 0, growth: 1.15 },
+  { id: 'rig', name: 'Домашний майнинг-риг', icon: '🖥️', baseCost: 16000, baseCps: 190, baseClick: 15, growth: 1.15 },
   { id: 'server', name: 'Серверная стойка', icon: '🗄️', baseCost: 130000, baseCps: 1400, baseClick: 0, growth: 1.15 },
   { id: 'datacenter', name: 'Аренда стойки в ЦОД', icon: '🏢', baseCost: 1.4e6, baseCps: 7800, baseClick: 120, growth: 1.15 },
   { id: 'ai_node', name: 'Команда разработчиков', icon: '👨‍💻', baseCost: 2e7, baseCps: 44000, baseClick: 0, growth: 1.15 },
@@ -62,10 +62,16 @@ function formatNum(num) {
 }
 
 function getBuildingMult(buildingId) {
-  let mult = Math.pow(2, Math.floor(state.buildings[buildingId] / 25));
+  const owned = state.buildings[buildingId] || 0;
+  let mult = Math.pow(2.5, Math.floor(owned / 25));
+
   for (const u of UPGRADES_CONFIG) {
     if (state.purchasedUpgrades[u.id] && u.type === 'building' && u.targetId === buildingId) {
       mult *= u.mult;
+    }
+    if (state.purchasedUpgrades[u.id] && u.type === 'synergy_all') {
+      const totalBld = typeof getTotalBuildings === 'function' ? getTotalBuildings() : 0;
+      mult *= (1 + totalBld * u.val);
     }
   }
   return mult;
@@ -113,7 +119,12 @@ function getClickPower() {
     const count = state.buildings[b.id];
     if (count > 0 && b.baseClick > 0) power += b.baseClick * count * getBuildingMult(b.id);
   }
-  return (power * getGlobalMult()) + (getCps() * cpsBonusPct);
+  let totalClick = (power * getGlobalMult()) + (getCps() * cpsBonusPct);
+
+  if (typeof superClickEndTime !== 'undefined' && Date.now() < superClickEndTime) {
+    totalClick *= 50;
+  }
+  return totalClick;
 }
 
 function getBulkCost(building, amount) {
