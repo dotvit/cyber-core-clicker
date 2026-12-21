@@ -63,7 +63,7 @@ function formatNum(num) {
 
 function getBuildingMult(buildingId) {
   const owned = state.buildings[buildingId] || 0;
-  let mult = Math.pow(2.5, Math.floor(owned / 25));
+  let mult = Math.pow(2, Math.floor(owned / 25));
 
   for (const u of UPGRADES_CONFIG) {
     if (state.purchasedUpgrades[u.id] && u.type === 'building' && u.targetId === buildingId) {
