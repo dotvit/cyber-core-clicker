@@ -57,7 +57,10 @@ function renderBuildings() {
       <div class="item-left">
         <div class="item-icon" id="icon-${b.id}">❓</div>
         <div class="item-info">
-          <h4><span id="name-${b.id}">???</span> <span class="item-count" id="count-${b.id}">0</span></h4>
+          <h4>
+            <span id="name-${b.id}">???</span>
+            <span class="item-count" id="count-${b.id}">0</span>
+          </h4>
           <div class="item-desc" id="desc-${b.id}">${t('unknownTech')}</div>
         </div>
       </div>
@@ -161,7 +164,11 @@ function renderUpgrades() {
 function updateUI() {
   document.getElementById('score-display').textContent = formatNum(state.score);
   document.getElementById('cps-display').textContent = formatNum(getCps());
-  document.getElementById('cpc-display').textContent = formatNum(getClickPower());
+
+  const superLeft = typeof superClickEndTime !== 'undefined' ? Math.max(0, Math.ceil((superClickEndTime - Date.now()) / 1000)) : 0;
+  const cpcEl = document.getElementById('cpc-display');
+  cpcEl.textContent = formatNum(getClickPower()) + (superLeft > 0 ? ` (💎x50: ${superLeft}s)` : '');
+  cpcEl.style.color = superLeft > 0 ? '#e879f9' : '';
 
   document.getElementById('overclock-bar').style.width = `${state.heat}%`;
   document.getElementById('overclock-status').textContent = state.isOverclocked ? t('overclockActive') : t('tempCore');
@@ -200,6 +207,8 @@ function updateUI() {
     }
   });
 
+  const globalMult = getGlobalMult();
+
   BUILDINGS_CONFIG.forEach((b, idx) => {
     const card = document.getElementById(`card-${b.id}`);
     if (idx > maxUnlockedIndex) { card.style.display = 'none'; return; }
@@ -209,13 +218,19 @@ function updateUI() {
     const isDiscovered = owned > 0 || state.totalScore >= b.baseCost * 0.5;
     const res = state.buyMult === 'max' ? getMaxAffordable(b) : { count: state.buyMult, cost: getBulkCost(b, state.buyMult) };
     const mult = getBuildingMult(b.id);
+    const totalGainCps = b.baseCps * mult * globalMult * res.count;
 
     document.getElementById(`icon-${b.id}`).textContent = isDiscovered ? b.icon : '❓';
     document.getElementById(`name-${b.id}`).textContent = isDiscovered ? getBuildingName(b) : '???';
     document.getElementById(`count-${b.id}`).textContent = owned;
-    document.getElementById(`desc-${b.id}`).textContent = isDiscovered
-      ? `+${formatNum(b.baseCps * mult)}/s` + (b.baseClick > 0 ? ` • +${formatNum(b.baseClick * mult)} tap` : '')
-      : t('needMoreFlops');
+
+    if (isDiscovered) {
+      const qtyPrefix = res.count > 1 ? `(${res.count} шт) ` : '';
+      document.getElementById(`desc-${b.id}`).textContent = `${qtyPrefix}+${formatNum(totalGainCps)}/сек`;
+    } else {
+      document.getElementById(`desc-${b.id}`).textContent = t('needMoreFlops');
+    }
+
     document.getElementById(`qty-${b.id}`).textContent = state.buyMult === 'max' ? `MAX (x${res.count})` : `x${res.count}`;
     document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
 
