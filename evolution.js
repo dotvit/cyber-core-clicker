@@ -123,14 +123,20 @@ function loadGame() {
     const saved = JSON.parse(raw);
     Object.assign(state, saved);
     if (saved.lastSave) {
-      const offlineSec = Math.min(28800, (Date.now() - saved.lastSave) / 1000); // до 8 часов
-      if (offlineSec > 10) {
+      const offlineSec = Math.min(28800, (Date.now() - saved.lastSave) / 1000);
+      if (offlineSec > 15) {
         const offlineGain = getCps() * offlineSec * 0.5;
-        state.score += offlineGain;
-        state.totalScore += offlineGain;
+        if (typeof showOfflineModal === 'function') {
+          setTimeout(() => showOfflineModal(offlineGain), 400);
+        } else {
+          state.score += offlineGain;
+          state.totalScore += offlineGain;
+        }
       }
     }
   } catch (e) {}
+}
+catch (e) {}
 }
 
 // Интеграция Яндекс Игры SDK
