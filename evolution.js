@@ -100,7 +100,7 @@ window.addEventListener('resize', () => {
 });
 function calcPendingChips() {
   if (state.totalScore < 1e10) return 0;
-  const rawTotal = Math.floor(Math.pow(state.totalScore / 1e10, 0.22));
+  const rawTotal = Math.floor(Math.pow(state.totalScore / 1e10, 0.25));
   const alreadyEarned = state.totalEarnedChips || 0;
   return Math.max(0, rawTotal - alreadyEarned);
 }
