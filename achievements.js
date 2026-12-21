@@ -25,7 +25,7 @@ const ACHIEVEMENTS_CONFIG = [
   { id: 'oc_15', name: 'Повелитель плазмы', desc: 'Активировать Разгон 15 раз', icon: '☄️', check: s => s.overclockCount >= 15 },
   { id: 'pkt_1', name: 'Перехватчик', desc: 'Поймать Золотой пакет данных', icon: '📦', check: s => s.packetsCaught >= 1 },
   { id: 'pkt_10', name: 'Охотник за данными', desc: 'Поймать 10 Золотых пакетов', icon: '🎁', check: s => s.packetsCaught >= 10 },
-  { id: 'pres_1', name: 'Перерождение ИИ', desc: 'Сделать 1 Престиж', icon: '🔄', check: s => (s.neuroChips || 0) >= 1 }
+  { id: 'pres_1', name: 'Перерождение ИИ', desc: 'Сделать 1 Престиж', icon: '🔄', check: s => (s.neuroChips || 0) >= 1 || Object.keys(s.prestigePerks || {}).length >= 1 }
 ];
 
 function getTotalBuildings() {
@@ -70,9 +70,23 @@ function renderAchievementsTab() {
   const summary = document.getElementById('ach-summary');
   if (!list) return;
 
+  ensureActiveQuest();
+  const q = state.quest;
+  const isReady = q.progress >= q.target;
+  const rewardText = q.rewardType === 'flops' ? 'Куш FLOPS' : (q.rewardType === 'boost' ? 'Буст x2 (1м)' : `+${q.rewardVal} 🧬`);
+
   const unlockedCount = getUnlockedAchievementsCount();
   if (summary) {
-    summary.innerHTML = `Открыто: <b>${unlockedCount} / ${ACHIEVEMENTS_CONFIG.length}</b> • Бонус ко всему доходу: <b style="color:var(--gold)">+${unlockedCount * 2}%</b>`;
+    summary.innerHTML = `
+      <div class="evo-title">📋 Контракт ИИ #${q.step + 1}</div>
+      <div class="item-desc">${q.title}: <b>${q.progress} / ${q.target}</b> • Награда: <b style="color:var(--gold)">${rewardText}</b></div>
+      <button class="action-btn ${isReady ? 'ready' : ''}" onclick="claimQuestReward()" ${!isReady ? 'disabled' : ''}>
+        ${isReady ? '🎁 Забрать награду!' : 'В процессе...'}
+      </button>
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+        Достижения: <b>${unlockedCount} / ${ACHIEVEMENTS_CONFIG.length}</b> • Бонус: <b style="color:var(--gold)">+${unlockedCount * 2}%</b>
+      </div>
+    `;
   }
 
   list.innerHTML = '';
