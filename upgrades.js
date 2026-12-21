@@ -36,6 +36,7 @@ BUILDINGS_CONFIG.forEach(b => {
   TIER_LEVELS.forEach((reqLevel, idx) => {
     UPGRADES_CONFIG.push({
       id: `bld_${b.id}_${idx}`,
+      tierIdx: idx,
       name: `${TIER_NAMES[idx]}: ${b.name}`,
       desc: `Эффективность «${b.name}» x2`,
       icon: b.icon,
@@ -50,3 +51,156 @@ BUILDINGS_CONFIG.forEach(b => {
 });
 
 UPGRADES_CONFIG.sort((a, b) => a.cost - b.cost);
+
+const SYS_UPG_I18N = {
+  en: {
+    clk_1: ['Mechanical Switches', 'Click +2% of CPS, base click x2'],
+    clk_2: ['Mouse Macros', 'Click +3% of CPS, base click x2'],
+    clk_3: ['Neural Interface', 'Click +4% of CPS, base click x3'],
+    clk_4: ['Direct Mindstream', 'Click +5% of CPS, base click x4'],
+    clk_5: ['Fiber Response', 'Click +6% of CPS, base click x5'],
+    clk_6: ['Core Sync', 'Click +7% of CPS, base click x8'],
+    crit_1: ['Data Bus Overclock', 'Crit chance +5%, crit power x6'],
+    crit_2: ['Liquid Metal', 'Overclock gives x7 income instead of x5'],
+    syn_1: ['Cluster Synergy v1', '+0.1% income to ALL buildings per owned building'],
+    glob_1: ['Core Optimization v2.0', 'All income (CPS & click) x1.5'],
+    crit_3: ['Predictive Cache', 'Crit chance +7%, crit power x10'],
+    syn_2: ['Neural Load Balancing', '+0.2% income to ALL buildings per owned building'],
+    glob_2: ['Neural Net Architecture', 'All income (CPS & click) x2'],
+    crit_4: ['Cryogenic Cooling', 'Overclock gives x10 income'],
+    glob_3: ['Quantum Supremacy', 'All income (CPS & click) x2.5'],
+    crit_5: ['Absolute AI Precision', 'Crit chance +10%, crit power x18'],
+    syn_3: ['Unified Data Bus', '+0.3% income to ALL buildings per owned building'],
+    glob_4: ['Dark Energy Synthesis', 'All income (CPS & click) x3'],
+    syn_4: ['Superintelligent Architecture', '+0.4% income to ALL buildings per owned building'],
+    glob_5: ['Infinity Protocol', 'All income (CPS & click) x5']
+  }
+};
+SYS_UPG_I18N.de = {
+  clk_1: ['Mechanische Schalter', 'Klick +2% von CPS, Basisklick x2'],
+  clk_2: ['Maus-Makros', 'Klick +3% von CPS, Basisklick x2'],
+  clk_3: ['Neurales Interface', 'Klick +4% von CPS, Basisklick x3'],
+  clk_4: ['Direkter Gedankenstrom', 'Klick +5% von CPS, Basisklick x4'],
+  clk_5: ['Glasfaser-Reaktion', 'Klick +6% von CPS, Basisklick x5'],
+  clk_6: ['Kern-Synchronisation', 'Klick +7% von CPS, Basisklick x8'],
+  crit_1: ['Datenbus-Übertaktung', 'Krit-Chance +5%, Krit-Kraft x6'],
+  crit_2: ['Flüssigmetall', 'Overclock gibt x7 Einkommen statt x5'],
+  syn_1: ['Cluster-Synergie v1', '+0.1% Einkommen für ALLE Gebäude pro Gebäude'],
+  glob_1: ['Kern-Optimierung v2.0', 'Gesamteinkommen (CPS & Klick) x1.5'],
+  crit_3: ['Prädiktiver Cache', 'Krit-Chance +7%, Krit-Kraft x10'],
+  syn_2: ['Neurale Lastverteilung', '+0.2% Einkommen für ALLE Gebäude pro Gebäude'],
+  glob_2: ['Neuronale Architektur', 'Gesamteinkommen (CPS & Klick) x2'],
+  crit_4: ['Kryogene Kühlung', 'Overclock gibt x10 Einkommen'],
+  glob_3: ['Quantenüberlegenheit', 'Gesamteinkommen (CPS & Klick) x2.5'],
+  crit_5: ['Absolute KI-Präzision', 'Krit-Chance +10%, Krit-Kraft x18'],
+  syn_3: ['Einheitlicher Datenbus', '+0.3% Einkommen für ALLE Gebäude pro Gebäude'],
+  glob_4: ['Dunkle-Energie-Synthese', 'Gesamteinkommen (CPS & Klick) x3'],
+  syn_4: ['Superintelligente Architektur', '+0.4% Einkommen für ALLE Gebäude pro Gebäude'],
+  glob_5: ['Unendlichkeits-Protokoll', 'Gesamteinkommen (CPS & Klick) x5']
+};
+
+SYS_UPG_I18N.es = {
+  clk_1: ['Interruptores Mecánicos', 'Clic +2% de CPS, clic base x2'],
+  clk_2: ['Macros de Ratón', 'Clic +3% de CPS, clic base x2'],
+  clk_3: ['Interfaz Neuronal', 'Clic +4% de CPS, clic base x3'],
+  clk_4: ['Flujo Mental Directo', 'Clic +5% de CPS, clic base x4'],
+  clk_5: ['Respuesta Óptica', 'Clic +6% de CPS, clic base x5'],
+  clk_6: ['Sincronización del Núcleo', 'Clic +7% de CPS, clic base x8'],
+  crit_1: ['Overclock de Bus', 'Prob. crítica +5%, poder crítico x6'],
+  crit_2: ['Metal Líquido', 'Overclock da x7 ingresos en vez de x5'],
+  syn_1: ['Sinergia de Clúster v1', '+0.1% ingresos a TODOS los edificios por edificio'],
+  glob_1: ['Optimización de Núcleo v2.0', 'Todos los ingresos (CPS y clic) x1.5'],
+  crit_3: ['Caché Predictiva', 'Prob. crítica +7%, poder crítico x10'],
+  syn_2: ['Balanceo Neuronal', '+0.2% ingresos a TODOS los edificios por edificio'],
+  glob_2: ['Arquitectura Neuronal', 'Todos los ingresos (CPS y clic) x2'],
+  crit_4: ['Refrigeración Criogénica', 'Overclock da x10 ingresos'],
+  glob_3: ['Supremacía Cuántica', 'Todos los ingresos (CPS y clic) x2.5'],
+  crit_5: ['Precisión IA Absoluta', 'Prob. crítica +10%, poder crítico x18'],
+  syn_3: ['Bus de Datos Unificado', '+0.3% ingresos a TODOS los edificios por edificio'],
+  glob_4: ['Síntesis de Energía Oscura', 'Todos los ingresos (CPS y clic) x3'],
+  syn_4: ['Arquitectura Superinteligente', '+0.4% ingresos a TODOS los edificios por edificio'],
+  glob_5: ['Protocolo Infinito', 'Todos los ingresos (CPS y clic) x5']
+};
+
+SYS_UPG_I18N.fr = {
+  clk_1: ['Switchs Mécaniques', 'Clic +2% du CPS, clic de base x2'],
+  clk_2: ['Macros Souris', 'Clic +3% du CPS, clic de base x2'],
+  clk_3: ['Interface Neuronale', 'Clic +4% du CPS, clic de base x3'],
+  clk_4: ['Flux Mental Direct', 'Clic +5% du CPS, clic de base x4'],
+  clk_5: ['Réponse Fibre Optique', 'Clic +6% du CPS, clic de base x5'],
+  clk_6: ['Synchro du Cœur', 'Clic +7% du CPS, clic de base x8'],
+  crit_1: ['Overclock du Bus', 'Chance critique +5%, puissance critique x6'],
+  crit_2: ['Métal Liquide', 'Overclock donne x7 revenus au lieu de x5'],
+  syn_1: ['Synergie Cluster v1', '+0.1% revenus à TOUS les bâtiments par bâtiment'],
+  glob_1: ['Optimisation Cœur v2.0', 'Tous les revenus (CPS & clic) x1.5'],
+  crit_3: ['Cache Prédictif', 'Chance critique +7%, puissance critique x10'],
+  syn_2: ['Équilibrage Neuronal', '+0.2% revenus à TOUS les bâtiments par bâtiment'],
+  glob_2: ['Architecture Neuronale', 'Tous les revenus (CPS & clic) x2'],
+  crit_4: ['Refroidissement Cryo', 'Overclock donne x10 revenus'],
+  glob_3: ['Suprématie Quantique', 'Tous les revenus (CPS & clic) x2.5'],
+  crit_5: ['Précision IA Absolue', 'Chance critique +10%, puissance critique x18'],
+  syn_3: ['Bus de Données Unifié', '+0.3% revenus à TOUS les bâtiments par bâtiment'],
+  glob_4: ['Synthèse Énergie Noire', 'Tous les revenus (CPS & clic) x3'],
+  syn_4: ['Architecture Superintelligente', '+0.4% revenus à TOUS les bâtiments par bâtiment'],
+  glob_5: ['Protocole Infini', 'Tous les revenus (CPS & clic) x5']
+};
+SYS_UPG_I18N.kk = {
+  clk_1: ['Механикалық қосқыштар', 'Басу +2% CPS-тен, базалық басу x2'],
+  clk_2: ['Тінтуір макростары', 'Басу +3% CPS-тен, базалық басу x2'],
+  clk_3: ['Нейро-интерфейс', 'Басу +4% CPS-тен, базалық басу x3'],
+  clk_4: ['Тікелей сана ағыны', 'Басу +5% CPS-тен, базалық басу x4'],
+  clk_5: ['Оптикалық жауап', 'Басу +6% CPS-тен, базалық басу x5'],
+  clk_6: ['Ядро синхронизациясы', 'Басу +7% CPS-тен, базалық басу x8'],
+  crit_1: ['Деректер шинасын үдету', 'Крит мүмкіндігі +5%, крит күші x6'],
+  crit_2: ['Сұйық металл', 'Үдету x5 орнына x7 табыс береді'],
+  syn_1: ['Кластерлік синергия v1', 'Әрбір ғимарат үшін БАРЛЫҚ ғимаратқа +0.1%'],
+  glob_1: ['Ядроны оңтайландыру v2.0', 'Барлық табыс (CPS және басу) x1.5'],
+  crit_3: ['Болжамды кэш', 'Крит мүмкіндігі +7%, крит күші x10'],
+  syn_2: ['Жүктемені нейро-теңестіру', 'Әрбір ғимарат үшін БАРЛЫҚ ғимаратқа +0.2%'],
+  glob_2: ['Нейро-желі архитектурасы', 'Барлық табыс (CPS және басу) x2'],
+  crit_4: ['Криогенді салқындату', 'Үдету x10 табыс береді'],
+  glob_3: ['Кванттық басымдық', 'Барлық табыс (CPS және басу) x2.5'],
+  crit_5: ['ЖИ абсолютті дәлдігі', 'Крит мүмкіндігі +10%, крит күші x18'],
+  syn_3: ['Бірыңғай деректер шинасы', 'Әрбір ғимарат үшін БАРЛЫҚ ғимаратқа +0.3%'],
+  glob_4: ['Қараңғы энергия синтезі', 'Барлық табыс (CPS және басу) x3'],
+  syn_4: ['Аса ақылды архитектура', 'Әрбір ғимарат үшін БАРЛЫҚ ғимаратқа +0.4%'],
+  glob_5: ['Шексіздік хаттамасы', 'Барлық табыс (CPS және басу) x5']
+};
+
+const TIER_NAMES_I18N = {
+  en: new Array('Firmware', 'Turbo Module', 'Neuro Optimization', 'Quantum Boost', 'Absolute'),
+  de: new Array('Firmware', 'Turbo-Modul', 'Neuro-Optimierung', 'Quanten-Boost', 'Absolut'),
+  es: new Array('Firmware', 'Módulo Turbo', 'Neuro-optimización', 'Impulso Cuántico', 'Absoluto'),
+  fr: new Array('Firmware', 'Module Turbo', 'Neuro-optimisation', 'Boost Quantique', 'Absolu'),
+  kk: new Array('Бағдарлама', 'Турбо-модуль', 'Нейро-оңтайландыру', 'Кванттық буст', 'Абсолют')
+};
+
+const BLD_EFF_I18N = {
+  en: '«{b}» efficiency x2',
+  de: 'Effizienz von «{b}» x2',
+  es: 'Eficiencia de «{b}» x2',
+  fr: 'Efficacité de «{b}» x2',
+  kk: '«{b}» тиімділігі x2'
+};
+
+function getUpgradeText(u) {
+  if (currentLang === 'ru') return { name: u.name, desc: u.desc };
+
+  if (u.type === 'building') {
+    const bObj = BUILDINGS_CONFIG.find(item => item.id === u.targetId);
+    const bName = bObj ? getBuildingName(bObj) : u.targetId;
+    const tiers = TIER_NAMES_I18N[currentLang] || TIER_NAMES;
+    const tName = tiers[u.tierIdx] || TIER_NAMES[u.tierIdx];
+    const effTpl = BLD_EFF_I18N[currentLang] || '«{b}» x2';
+    return {
+      name: `${tName}: ${bName}`,
+      desc: effTpl.replace('{b}', bName)
+    };
+  }
+
+  const pack = SYS_UPG_I18N[currentLang];
+  if (pack && pack[u.id]) {
+    return { name: pack[u.id][0], desc: pack[u.id][1] };
+  }
+  return { name: u.name, desc: u.desc };
+}
