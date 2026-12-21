@@ -101,7 +101,14 @@ function showPacketBanner(icon, title, subtitle) {
   `;
   banner.classList.add('show');
   clearTimeout(window._pktBannerTimer);
-  window._pktBannerTimer = setTimeout(() => banner.classList.remove('show'), 3200);
+   banner.classList.remove('show');
+  void banner.offsetWidth;
+  banner.classList.add('show');
+  clearTimeout(window._pktBannerTimer);
+  window._pktBannerTimer = setTimeout(() => {
+    banner.classList.remove('show');
+  }, 2000);
+
 }
 
 function collectPacket(pkt, x, y, isSuper = false) {
