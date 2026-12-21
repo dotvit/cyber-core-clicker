@@ -140,6 +140,7 @@ function saveGame() {
     lastSave: Date.now()
   };
   localStorage.setItem('cyber_core_save_v1', JSON.stringify(payload));
+  if (typeof saveToYandexCloud === 'function') saveToYandexCloud(payload);
   if (lb) lb.setLeaderboardScore('top_flops', Math.floor(Math.log10(Math.max(1, state.totalScore)) * 1000)).catch(() => {});
 }
 
@@ -169,18 +170,20 @@ function initYandexSDK() {
   if (typeof YaGames === 'undefined') return;
   YaGames.init().then(_ysdk => {
     ysdk = _ysdk;
-    ysdk.features.LoadingAPI?.ready();
+    ysdk.features?.LoadingAPI?.ready();
+    ysdk.features?.GameplayAPI?.start();
     ysdk.getLeaderboards().then(_lb => { lb = _lb; }).catch(() => {});
+    if (typeof initYandexPlayerAndCloud === 'function') initYandexPlayerAndCloud();
   }).catch(() => {});
 }
 
 function watchAdForBoost() {
   const activate = () => {
-    adBoostEndTime = Date.now() + 120000;
+    adBoostEndTime = Math.max(Date.now(), adBoostEndTime) + 120000;
     sfx.playBuy();
   };
-  if (ysdk) {
-    ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: activate } });
+  if (typeof showSafeRewardedAd === 'function') {
+    showSafeRewardedAd(activate);
   } else {
     activate();
   }
