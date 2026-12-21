@@ -42,7 +42,6 @@ function applyEraVisuals(idx, isUpgrade = false) {
   }
 }
 
-// Расчёт Нейро-чипов при Престиже (каждый чип даёт +10% ко всему доходу навсегда)
 function calcPendingChips() {
   if (state.totalScore < 1e7) return 0;
   return Math.floor(Math.cbrt(state.totalScore / 1e7));
@@ -99,7 +98,6 @@ function renderEvolutionTab() {
   if (btn) btn.addEventListener('click', doPrestige);
 }
 
-// Сохранение и офлайн-прогресс
 function saveGame() {
   const payload = {
     score: state.score,
@@ -136,10 +134,7 @@ function loadGame() {
     }
   } catch (e) {}
 }
-catch (e) {}
-}
 
-// Интеграция Яндекс Игры SDK
 function initYandexSDK() {
   if (typeof YaGames === 'undefined') return;
   YaGames.init().then(_ysdk => {
@@ -151,13 +146,13 @@ function initYandexSDK() {
 
 function watchAdForBoost() {
   const activate = () => {
-    adBoostEndTime = Date.now() + 120000; // 2 минуты x2
+    adBoostEndTime = Date.now() + 120000;
     sfx.playBuy();
   };
   if (ysdk) {
     ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: activate } });
   } else {
-    activate(); // Локальный тест без SDK
+    activate();
   }
 }
 
