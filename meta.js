@@ -1,11 +1,10 @@
-// === МНОГОУРОВНЕВЫЙ МАГАЗИН НЕЙРО-ЧИПОВ ===
 const PRESTIGE_PERKS = new Array(
   {
     id: 'perk_start',
     name: 'Квантовая память',
     desc: 'Старт после Престижа с +{val} Авто-скриптами и +{val2} Кулерами',
     baseCost: 2,
-    costMult: 2.2,
+    costMult: 1.75,
     maxLevel: 15,
     valPerLvl: 10
   },
@@ -14,7 +13,7 @@ const PRESTIGE_PERKS = new Array(
     name: 'Турбо-нагрев Ядра',
     desc: 'Скорость заполнения шкалы Разгона +{val}%',
     baseCost: 3,
-    costMult: 2.4,
+    costMult: 1.85,
     maxLevel: 10,
     valPerLvl: 15
   },
@@ -23,7 +22,7 @@ const PRESTIGE_PERKS = new Array(
     name: 'Калибровка критов',
     desc: 'Базовый шанс крита +{val}%, множитель крита +{val2}x',
     baseCost: 4,
-    costMult: 2.5,
+    costMult: 1.85,
     maxLevel: 12,
     valPerLvl: 2
   },
@@ -32,7 +31,7 @@ const PRESTIGE_PERKS = new Array(
     name: 'Авто-перехват пакетов',
     desc: 'Золотые пакеты собираются сами через {val} сек (если не нажаты)',
     baseCost: 6,
-    costMult: 3.0,
+    costMult: 2.0,
     maxLevel: 5,
     valPerLvl: 1
   },
@@ -41,7 +40,7 @@ const PRESTIGE_PERKS = new Array(
     name: 'Офлайн-реактор',
     desc: 'Эффективность офлайн-дохода: {val}% (база 50%)',
     baseCost: 5,
-    costMult: 2.6,
+    costMult: 1.8,
     maxLevel: 10,
     valPerLvl: 10
   },
@@ -50,7 +49,7 @@ const PRESTIGE_PERKS = new Array(
     name: 'Архитектурный резонанс',
     desc: 'Дополнительный множитель ко всему доходу +{val}%',
     baseCost: 8,
-    costMult: 2.8,
+    costMult: 1.65,
     maxLevel: 25,
     valPerLvl: 25
   }
@@ -59,7 +58,7 @@ const PRESTIGE_PERKS = new Array(
 function getPerkLevel(id) {
   if (!state.prestigePerks) return 0;
   const val = state.prestigePerks[id];
-  if (val === true) return 1; // Совместимость со старыми сохранениями
+  if (val === true) return 1;
   return Number(val) || 0;
 }
 
@@ -113,7 +112,6 @@ function buyPrestigePerk(id) {
   updateUI();
 }
 
-// === КОНТРАКТЫ ИИ (БЕСКОНЕЧНЫЕ ЗАДАНИЯ) ===
 const QUEST_TEMPLATES = new Array(
   { type: 'clicks', title: 'Сделать {t} кликов по Ядру', base: 60, scale: 1.4, rewardType: 'flops', rewardMult: 120 },
   { type: 'buildings', title: 'Купить {t} любых зданий', base: 10, scale: 1.35, rewardType: 'boost', rewardSec: 60 },
