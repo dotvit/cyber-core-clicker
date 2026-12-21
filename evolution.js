@@ -213,7 +213,7 @@ function saveGame() {
   };
   localStorage.setItem('cyber_core_save_v1', JSON.stringify(payload));
   if (typeof saveToYandexCloud === 'function') saveToYandexCloud(payload);
-  if (lb) lb.setLeaderboardScore('top_flops', Math.floor(Math.log10(Math.max(1, state.totalScore)) * 1000)).catch(() => {});
+  if (lb) lb.setLeaderboardScore('topflops', Math.floor(Math.log10(Math.max(1, state.totalScore)) * 1000)).catch(() => {});
 }
 
 function loadGame() {
