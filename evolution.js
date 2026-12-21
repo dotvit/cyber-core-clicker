@@ -55,7 +55,7 @@ function applyEraVisuals(idx, isUpgrade = false) {
 
 function initDesktopBackdrop() {
   const bgContainer = document.getElementById('desktop-bg-flow');
-  if (!bgContainer || window.innerWidth <= 620) return;
+  if (!bgContainer || window.innerWidth <= 500) return;
 
   bgContainer.innerHTML = '';
   const totalItems = 18;
@@ -92,6 +92,12 @@ function initDesktopBackdrop() {
   }
 }
 
+window.addEventListener('resize', () => {
+  const bgContainer = document.getElementById('desktop-bg-flow');
+  if (bgContainer && bgContainer.children.length === 0 && window.innerWidth > 500) {
+    initDesktopBackdrop();
+  }
+});
 function calcPendingChips() {
   if (state.totalScore < 1e10) return 0;
   const rawTotal = Math.floor(Math.pow(state.totalScore / 1e10, 0.22));
