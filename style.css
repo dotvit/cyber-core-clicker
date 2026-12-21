@@ -520,3 +520,63 @@ html, body {
   color: #090d16;
   cursor: pointer;
 }
+/* Золотой пакет данных */
+.golden-packet {
+  position: absolute;
+  font-size: 38px;
+  cursor: pointer;
+  z-index: 25;
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95));
+  animation: packetPulse 0.8s ease-in-out infinite alternate;
+  touch-action: manipulation;
+}
+
+@keyframes packetPulse {
+  from { transform: scale(0.95) rotate(-6deg); }
+  to { transform: scale(1.15) rotate(6deg); }
+}
+
+/* Модальное окно офлайн-дохода */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--bg-panel);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 20px;
+  padding: 22px 18px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+}
+
+.modal-icon { font-size: 42px; margin-bottom: 8px; }
+.offline-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--gold);
+  margin: 12px 0 6px;
+}
+
+.secondary-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
