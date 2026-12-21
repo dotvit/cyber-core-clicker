@@ -38,7 +38,7 @@ function applyEraVisuals(idx, isUpgrade = false) {
   const spritePath = `assets/era_${idx + 1}.webp`;
   const testImg = new Image();
   testImg.onload = () => {
-    chipIconEl.innerHTML = `<img src="${spritePath}" class="era-sprite" alt="${era.name}">`;
+    chipIconEl.innerHTML = `<img src="${spritePath}" class="era-sprite" alt="${getEraName(idx)}">`;
   };
   testImg.onerror = () => {
     chipIconEl.textContent = era.icon;
@@ -138,6 +138,14 @@ function doPrestige() {
   updateUI();
 }
 
+function hardResetGame() {
+  if (!confirm(t('hardResetConfirm1'))) return;
+  if (!confirm(t('hardResetConfirm2'))) return;
+  localStorage.removeItem('cyber_core_save_v1');
+  if (typeof saveToYandexCloud === 'function') saveToYandexCloud({});
+  location.reload();
+}
+
 function renderEvolutionTab() {
   const container = document.getElementById('evolution-panel');
   if (!container) return;
@@ -147,7 +155,7 @@ function renderEvolutionTab() {
   const chips = state.neuroChips || 0;
   const pending = calcPendingChips();
 
-  let perksHtml = '<div class="evo-title" style="margin-top:12px;">🛒 Магазин Нейро-чипов (Улучшения навсегда)</div>';
+  let perksHtml = `<div class="evo-title" style="margin-top:12px;">${t('shopTitle')}</div>`;
   PRESTIGE_PERKS.forEach(p => {
     const lvl = getPerkLevel(p.id);
     const isMax = lvl >= p.maxLevel;
@@ -157,8 +165,8 @@ function renderEvolutionTab() {
     perksHtml += `
       <div class="item-card ${isMax ? 'can-buy' : (canBuy ? 'can-buy' : 'locked')}" style="margin-top:6px;">
         <div class="item-info">
-          <h4>${p.name} <span class="item-count">Ур. ${lvl}/${p.maxLevel}</span></h4>
-          <div class="item-desc">${isMax ? 'Максимальный уровень достигнут ✅' : getPerkDesc(p)}</div>
+          <h4>${getPerkName(p)} <span class="item-count">${t('lvl')} ${lvl}/${p.maxLevel}</span></h4>
+          <div class="item-desc">${isMax ? t('maxReached') : getPerkDesc(p)}</div>
         </div>
         <button class="buy-btn" onclick="buyPrestigePerk('${p.id}')" ${isMax || !canBuy ? 'disabled' : ''}>
           ${isMax ? 'MAX' : cost + ' 🧬'}
@@ -169,21 +177,25 @@ function renderEvolutionTab() {
 
   container.innerHTML = `
     <div class="evo-card">
-      <div class="evo-title">Текущая эпоха: <b>${era.tier} — ${era.name}</b></div>
-      <div class="item-desc">${nextEra ? `Следующая эпоха (${nextEra.name}): нужно ${formatNum(nextEra.req)} FLOPS` : 'Достигнута максимальная форма ИИ!'}</div>
+      <div class="evo-title">${t('curEra')} <b>${era.tier} — ${getEraName(currentEraIndex)}</b></div>
+      <div class="item-desc">${nextEra ? `${t('nextEra')} (${getEraName(currentEraIndex + 1)}): ${t('need')} ${formatNum(nextEra.req)} FLOPS` : t('maxEra')}</div>
     </div>
     <div class="evo-card prestige-card">
-      <div class="evo-title">🧬 Престиж (Перезагрузка Ядра)</div>
-      <div class="item-desc">Свободные Нейро-чипы: <b style="color:var(--gold)">${chips} 🧬</b> (+${chips * 10}% ко всему доходу)</div>
-      <div class="item-desc" style="margin-top:4px">При сбросе вы получите: <b style="color:var(--gold)">+${pending} чипов</b> (нужно от 10B FLOPS)</div>
+      <div class="evo-title">${t('prestigeTitle')}</div>
+      <div class="item-desc">${t('freeChips')} <b style="color:var(--gold)">${chips} 🧬</b> (+${chips * 10}% ${t('allIncome')})</div>
+      <div class="item-desc" style="margin-top:4px">${t('onReset')} <b style="color:var(--gold)">+${pending} ${t('chipsWord')}</b> ${t('from10B')}</div>
       <button id="prestige-btn" class="action-btn ${pending > 0 ? 'ready' : ''}" ${pending <= 0 ? 'disabled' : ''}>
-        Сбросить прогресс и забрать +${pending} 🧬
+        ${t('resetBtn')} +${pending} 🧬
       </button>
     </div>
     ${perksHtml}
+    <div style="margin-top:18px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
+      <button id="hard-reset-btn" class="danger-btn">${t('hardResetBtn')}</button>
+    </div>
   `;
 
   document.getElementById('prestige-btn')?.addEventListener('click', doPrestige);
+  document.getElementById('hard-reset-btn')?.addEventListener('click', hardResetGame);
 }
 
 function saveGame() {
@@ -237,7 +249,7 @@ function initYandexSDK() {
   if (typeof YaGames === 'undefined') return;
   YaGames.init().then(_ysdk => {
     ysdk = _ysdk;
-    if (ysdk.environment?.i18n?.lang && typeof applyLanguage === 'function') {
+    if (!localStorage.getItem('cyber_core_lang') && ysdk.environment?.i18n?.lang && typeof applyLanguage === 'function') {
       applyLanguage(ysdk.environment.i18n.lang);
     }
     ysdk.features?.LoadingAPI?.ready();
@@ -260,3 +272,5 @@ function watchAdForBoost() {
 }
 
 setInterval(saveGame, 15000);
+
+
