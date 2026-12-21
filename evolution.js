@@ -102,8 +102,12 @@ function saveGame() {
   const payload = {
     score: state.score,
     totalScore: state.totalScore,
+    totalClicks: state.totalClicks || 0,
+    overclockCount: state.overclockCount || 0,
+    packetsCaught: state.packetsCaught || 0,
     buildings: state.buildings,
     purchasedUpgrades: state.purchasedUpgrades,
+    unlockedAchievements: state.unlockedAchievements || {},
     neuroChips: state.neuroChips || 0,
     critChance: state.critChance,
     critMult: state.critMult,
