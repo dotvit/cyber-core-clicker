@@ -11,12 +11,15 @@ coreTarget.addEventListener('pointerdown', (e) => {
   state.score += gain;
   state.totalScore += gain;
   state.totalClicks = (state.totalClicks || 0) + 1;
+  advanceQuest('clicks', 1);
 
   if (!state.isOverclocked) {
-    state.heat = Math.min(100, state.heat + 6.5);
+    const heatStep = hasPerk('perk_heat') ? 8.8 : 6.5;
+    state.heat = Math.min(100, state.heat + heatStep);
     if (state.heat >= 100) {
       state.isOverclocked = true;
       state.overclockCount = (state.overclockCount || 0) + 1;
+      advanceQuest('overclock', 1);
       appEl.classList.add('overclock-active');
     }
   }
@@ -70,6 +73,7 @@ function buyBuilding(b) {
   if (state.score >= res.cost) {
     state.score -= res.cost;
     state.buildings[b.id] += res.count;
+    advanceQuest('buildings', res.count);
     sfx.playBuy();
     updateUI();
   }
@@ -258,6 +262,7 @@ function gameLoop(now) {
 }
 
 loadGame();
+ensureActiveQuest();
 currentEraIndex = getCurrentEra();
 applyEraVisuals(currentEraIndex, false);
 initYandexSDK();
