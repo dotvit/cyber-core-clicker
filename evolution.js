@@ -36,14 +36,7 @@ function applyEraVisuals(idx, isUpgrade = false) {
 
   const chipIconEl = document.querySelector('.chip-icon');
   const spritePath = `assets/era_${idx + 1}.webp`;
-  const testImg = new Image();
-  testImg.onload = () => {
-    chipIconEl.innerHTML = `<img src="${spritePath}" class="era-sprite" alt="${getEraName(idx)}">`;
-  };
-  testImg.onerror = () => {
-    chipIconEl.textContent = era.icon;
-  };
-  testImg.src = spritePath;
+  chipIconEl.innerHTML = `<img src="${spritePath}" class="era-sprite" alt="${getEraName(idx)}" onerror="this.parentElement.textContent='${era.icon}'">`;
 
   if (isUpgrade) {
     sfx.playBuy();
@@ -52,6 +45,7 @@ function applyEraVisuals(idx, isUpgrade = false) {
     appEl.classList.add('shake');
   }
 }
+
 
 function initDesktopBackdrop() {
   const bgContainer = document.getElementById('desktop-bg-flow');
