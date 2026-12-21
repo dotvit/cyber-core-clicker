@@ -1,25 +1,26 @@
 const BUILDINGS_CONFIG = [
   { id: 'cursor', name: 'Авто-скрипт', icon: '🖱️', baseCost: 15, baseCps: 0.5, baseClick: 0.2, growth: 1.15 },
-  { id: 'cooler', name: 'Медный кулер', icon: '❄️', baseCost: 100, baseCps: 4, baseClick: 1, growth: 1.15 },
+  { id: 'cooler', name: 'Дополнительный кулер', icon: '❄️', baseCost: 100, baseCps: 4, baseClick: 1, growth: 1.15 },
   { id: 'gpu', name: 'Игровая видеокарта', icon: '📼', baseCost: 1100, baseCps: 32, baseClick: 0, growth: 1.15 },
-  { id: 'rig', name: 'Майнинг-риг', icon: '🖥️', baseCost: 12000, baseCps: 260, baseClick: 15, growth: 1.15 },
+  { id: 'rig', name: 'Домашний майнинг-риг', icon: '🖥️', baseCost: 12000, baseCps: 260, baseClick: 15, growth: 1.15 },
   { id: 'server', name: 'Серверная стойка', icon: '🗄️', baseCost: 130000, baseCps: 1400, baseClick: 0, growth: 1.15 },
-  { id: 'datacenter', name: 'Дата-центр', icon: '🏢', baseCost: 1.4e6, baseCps: 7800, baseClick: 120, growth: 1.15 },
-  { id: 'ai_node', name: 'Нейро-кластер', icon: '🧠', baseCost: 2e7, baseCps: 44000, baseClick: 0, growth: 1.15 },
-  { id: 'quantum', name: 'Квантовый кубит', icon: '⚛️', baseCost: 3.3e8, baseCps: 260000, baseClick: 1500, growth: 1.15 },
-  { id: 'supercomp', name: 'Экзо-суперкомпьютер', icon: '🧬', baseCost: 5.1e9, baseCps: 1.6e6, baseClick: 0, growth: 1.15 },
-  { id: 'satellite', name: 'Орбитальный узел', icon: '🛰️', baseCost: 7.5e10, baseCps: 1e7, baseClick: 25000, growth: 1.15 },
-  { id: 'moon_base', name: 'Лунный дата-хаб', icon: '🌑', baseCost: 1e12, baseCps: 6.5e7, baseClick: 0, growth: 1.15 },
-  { id: 'fusion', name: 'Термоядерный ЦОД', icon: '☀️', baseCost: 1.4e13, baseCps: 4.3e8, baseClick: 450000, growth: 1.15 },
-  { id: 'dyson', name: 'Сфера Дайсона', icon: '🌐', baseCost: 1.7e14, baseCps: 2.9e9, baseClick: 0, growth: 1.15 },
-  { id: 'blackhole', name: 'Генератор Чёрной дыры', icon: '🕳️', baseCost: 2.1e15, baseCps: 2.1e10, baseClick: 8e6, growth: 1.15 },
-  { id: 'time_loop', name: 'Хроно-процессор', icon: '⏳', baseCost: 2.6e16, baseCps: 1.5e11, baseClick: 0, growth: 1.15 },
-  { id: 'dark_matter', name: 'Матрица Тёмной материи', icon: '🌌', baseCost: 3.1e17, baseCps: 1.1e12, baseClick: 1.5e8, growth: 1.15 },
-  { id: 'akashic', name: 'Хроники Акаши', icon: '📜', baseCost: 7.1e19, baseCps: 8.3e12, baseClick: 0, growth: 1.15 },
-  { id: 'reality_sim', name: 'Симулятор Реальности', icon: '🔮', baseCost: 1.2e22, baseCps: 6.4e13, baseClick: 3e9, growth: 1.15 },
-  { id: 'multiverse', name: 'Квантовая Мультивселенная', icon: '♾️', baseCost: 1.9e24, baseCps: 5.1e14, baseClick: 0, growth: 1.15 },
-  { id: 'omega_ai', name: 'Сверхразум Омега', icon: '👁️', baseCost: 5.4e26, baseCps: 4.3e15, baseClick: 8e10, growth: 1.15 }
+  { id: 'datacenter', name: 'Аренда стойки в ЦОД', icon: '🏢', baseCost: 1.4e6, baseCps: 7800, baseClick: 120, growth: 1.15 },
+  { id: 'ai_node', name: 'Команда разработчиков', icon: '👨‍💻', baseCost: 2e7, baseCps: 44000, baseClick: 0, growth: 1.15 },
+  { id: 'quantum', name: 'Собственный мини-ЦОД', icon: '🏭', baseCost: 3.3e8, baseCps: 260000, baseClick: 1500, growth: 1.15 },
+  { id: 'supercomp', name: 'Оптоволоконный узел', icon: '🌐', baseCost: 5.1e9, baseCps: 1.6e6, baseClick: 0, growth: 1.15 },
+  { id: 'satellite', name: 'Облачная платформа', icon: '☁️', baseCost: 7.5e10, baseCps: 1e7, baseClick: 25000, growth: 1.15 },
+  { id: 'moon_base', name: 'R&D Лаборатория ИИ', icon: '🔬', baseCost: 1e12, baseCps: 6.5e7, baseClick: 0, growth: 1.15 },
+  { id: 'fusion', name: 'Завод микрочипов', icon: '🔌', baseCost: 1.4e13, baseCps: 4.3e8, baseClick: 450000, growth: 1.15 },
+  { id: 'dyson', name: 'Крио-суперкомпьютер', icon: '🧊', baseCost: 1.7e14, baseCps: 2.9e9, baseClick: 0, growth: 1.15 },
+  { id: 'blackhole', name: 'Подводный дата-центр', icon: '🌊', baseCost: 2.1e15, baseCps: 2.1e10, baseClick: 8e6, growth: 1.15 },
+  { id: 'time_loop', name: 'Автономная нейросеть', icon: '🧠', baseCost: 2.6e16, baseCps: 1.5e11, baseClick: 0, growth: 1.15 },
+  { id: 'dark_matter', name: 'Арктический мега-ЦОД', icon: '🏔️', baseCost: 3.1e17, baseCps: 1.1e12, baseClick: 1.5e8, growth: 1.15 },
+  { id: 'akashic', name: 'Оптический процессор', icon: '💎', baseCost: 7.1e19, baseCps: 8.3e12, baseClick: 0, growth: 1.15 },
+  { id: 'reality_sim', name: 'Квантовый кластер', icon: '⚛️', baseCost: 1.2e22, baseCps: 6.4e13, baseClick: 3e9, growth: 1.15 },
+  { id: 'multiverse', name: 'IT-Технопарк (Силиконовый город)', icon: '🏙️', baseCost: 1.9e24, baseCps: 5.1e14, baseClick: 0, growth: 1.15 },
+  { id: 'omega_ai', name: 'Глобальный Цифровой Холдинг', icon: '🏛️', baseCost: 5.4e26, baseCps: 4.3e15, baseClick: 8e10, growth: 1.15 }
 ];
+
 
 const state = {
   score: 0,
