@@ -33,24 +33,22 @@ coreTarget.addEventListener('pointerdown', (e) => {
     }
   }
 
-  // Лёгкая анимация нажатия без принудительного reflow (offsetWidth)
   coreTarget.classList.add('tap-anim');
   clearTimeout(tapBounceTimer);
   tapBounceTimer = setTimeout(() => coreTarget.classList.remove('tap-anim'), 65);
 
-  // Мгновенно обновляем только цифры баланса и полоску нагрева
   scoreDisplayEl.textContent = formatNum(state.score);
   overclockBarEl.style.width = `${state.heat}%`;
 
-  const x = e.offsetX + coreTarget.offsetLeft;
-  const y = e.offsetY + coreTarget.offsetTop;
+  const x = cachedCoreCenter.x + (Math.random() - 0.5) * 70;
+  const y = cachedCoreCenter.y + (Math.random() - 0.5) * 50;
 
-  spawnParticles(x, y, isCrit ? 12 : 6, isCrit);
-  spawnFloatingText(x, y - 15, `+${formatNum(gain)}${isCrit ? '!' : ''}`, isCrit);
+  spawnParticles(x, y, isCrit ? 10 : 5, isCrit);
+  spawnFloatingText(x, y - 16, `+${formatNum(gain)}${isCrit ? '!' : ''}`, isCrit);
   sfx.playTap(isCrit, state.isOverclocked);
 
-  if (isCrit && typeof triggerHaptic === 'function') {
-    triggerHaptic(14);
+  if (typeof triggerHaptic === 'function') {
+    triggerHaptic(isCrit ? 16 : 8);
   }
 });
 
@@ -88,6 +86,7 @@ function buyBuilding(b) {
     state.buildings[b.id] += res.count;
     advanceQuest('buildings', res.count);
     sfx.playBuy();
+    if (typeof triggerHaptic === 'function') triggerHaptic(14);
     updateUI(true);
   }
 }
@@ -113,6 +112,7 @@ function buyUpgrade(u, silent = false) {
 
   if (!silent) {
     sfx.playBuy();
+    if (typeof triggerHaptic === 'function') triggerHaptic(14);
     renderUpgrades();
     updateUI(true);
   }
@@ -127,6 +127,7 @@ function buyAllUpgrades() {
   }
   if (boughtAny) {
     sfx.playBuy();
+    if (typeof triggerHaptic === 'function') triggerHaptic(18);
     renderUpgrades();
     updateUI(true);
   }
@@ -306,6 +307,19 @@ document.getElementById('sound-btn').addEventListener('click', (e) => {
   e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
   if (typeof syncAudioMuteState === 'function') syncAudioMuteState();
 });
+
+const vibroBtn = document.getElementById('vibro-btn');
+if (vibroBtn) {
+  vibroBtn.textContent = state.vibroEnabled ? '📳' : '📴';
+  vibroBtn.style.opacity = state.vibroEnabled ? '1' : '0.55';
+  vibroBtn.addEventListener('click', () => {
+    state.vibroEnabled = !state.vibroEnabled;
+    localStorage.setItem('cyber_core_vibro', state.vibroEnabled ? 'true' : 'false');
+    vibroBtn.textContent = state.vibroEnabled ? '📳' : '📴';
+    vibroBtn.style.opacity = state.vibroEnabled ? '1' : '0.55';
+    if (state.vibroEnabled && typeof triggerHaptic === 'function') triggerHaptic(18);
+  });
+}
 
 document.getElementById('ad-boost-btn')?.addEventListener('click', watchAdForBoost);
 
