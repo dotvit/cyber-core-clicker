@@ -21,6 +21,7 @@ coreTarget.addEventListener('pointerdown', (e) => {
       state.overclockCount = (state.overclockCount || 0) + 1;
       advanceQuest('overclock', 1);
       appEl.classList.add('overclock-active');
+      if (typeof triggerHaptic === 'function') triggerHaptic(28);
     }
   }
 
@@ -37,6 +38,7 @@ coreTarget.addEventListener('pointerdown', (e) => {
   sfx.playTap(isCrit, state.isOverclocked);
 
   if (isCrit) {
+    if (typeof triggerHaptic === 'function') triggerHaptic(14);
     appEl.classList.remove('shake');
     void appEl.offsetWidth;
     appEl.classList.add('shake');
@@ -55,7 +57,7 @@ function renderBuildings() {
         <div class="item-icon" id="icon-${b.id}">❓</div>
         <div class="item-info">
           <h4><span id="name-${b.id}">???</span> <span class="item-count" id="count-${b.id}">0</span></h4>
-          <div class="item-desc" id="desc-${b.id}">Неизвестная технология</div>
+          <div class="item-desc" id="desc-${b.id}">${t('unknownTech')}</div>
         </div>
       </div>
       <button class="buy-btn">
@@ -86,8 +88,8 @@ function isUpgradeUnlocked(u) {
   return true;
 }
 
-function buyUpgrade(u) {
-  if (state.score < u.cost || state.purchasedUpgrades[u.id]) return;
+function buyUpgrade(u, silent = false) {
+  if (state.score < u.cost || state.purchasedUpgrades[u.id]) return false;
   state.score -= u.cost;
   state.purchasedUpgrades[u.id] = true;
 
@@ -98,17 +100,41 @@ function buyUpgrade(u) {
     state.overclockMult = Math.max(state.overclockMult, u.val);
   }
 
-  sfx.playBuy();
-  renderUpgrades();
-  updateUI();
+  if (!silent) {
+    sfx.playBuy();
+    renderUpgrades();
+    updateUI();
+  }
+  return true;
+}
+
+function buyAllUpgrades() {
+  const unlocked = UPGRADES_CONFIG.filter(isUpgradeUnlocked);
+  let boughtAny = false;
+  for (const u of unlocked) {
+    if (buyUpgrade(u, true)) boughtAny = true;
+  }
+  if (boughtAny) {
+    sfx.playBuy();
+    renderUpgrades();
+    updateUI();
+  }
 }
 
 let lastUnlockedCount = -1;
 function renderUpgrades() {
   const unlocked = UPGRADES_CONFIG.filter(isUpgradeUnlocked);
-  upgradesListEl.innerHTML = unlocked.length === 0
-    ? '<div class="placeholder-msg">Покупайте больше зданий, чтобы открыть новые технологии!</div>'
-    : '';
+  if (unlocked.length === 0) {
+    upgradesListEl.innerHTML = `<div class="placeholder-msg">${t('noUpgrades')}</div>`;
+    return;
+  }
+
+  upgradesListEl.innerHTML = `
+    <button id="buy-all-upg-btn" class="action-btn ready" style="margin-top:0; margin-bottom:6px;">
+      ${t('buyAll')}
+    </button>
+  `;
+  document.getElementById('buy-all-upg-btn')?.addEventListener('click', buyAllUpgrades);
 
   unlocked.slice(0, 25).forEach(u => {
     const card = document.createElement('div');
@@ -123,7 +149,7 @@ function renderUpgrades() {
         </div>
       </div>
       <button class="buy-btn">
-        <span class="buy-qty">Изучить</span>
+        <span class="buy-qty">${t('study')}</span>
         <span>${formatNum(u.cost)}</span>
       </button>
     `;
@@ -131,26 +157,26 @@ function renderUpgrades() {
     upgradesListEl.appendChild(card);
   });
 }
-
 function updateUI() {
   document.getElementById('score-display').textContent = formatNum(state.score);
   document.getElementById('cps-display').textContent = formatNum(getCps());
   document.getElementById('cpc-display').textContent = formatNum(getClickPower());
 
   document.getElementById('overclock-bar').style.width = `${state.heat}%`;
-  document.getElementById('overclock-status').textContent = state.isOverclocked ? '🔥 РЕЖИМ РАЗГОНА (OVERCLOCK)' : 'ТЕМПЕРАТУРА ЯДРА';
-  document.getElementById('overclock-mult').textContent = state.isOverclocked ? `x${state.overclockMult} ДОХОД` : 'x1';
+  document.getElementById('overclock-status').textContent = state.isOverclocked ? t('overclockActive') : t('tempCore');
+  document.getElementById('overclock-mult').textContent = state.isOverclocked ? `x${state.overclockMult} ${t('income')}` : 'x1';
 
   const eraIdx = getCurrentEra();
   if (eraIdx !== currentEraIndex) {
     currentEraIndex = eraIdx;
     applyEraVisuals(eraIdx, true);
+    if (typeof triggerHaptic === 'function') triggerHaptic(35);
   }
 
   const boostBtn = document.getElementById('ad-boost-btn');
   if (boostBtn) {
     const left = Math.max(0, Math.ceil((adBoostEndTime - Date.now()) / 1000));
-    boostBtn.textContent = left > 0 ? `⚡ x2 (${left}с)` : '🎬 x2 (2м)';
+    boostBtn.textContent = left > 0 ? `⚡ x2 (${left}s)` : t('boostBtn');
     boostBtn.classList.toggle('active', left > 0);
   }
 
@@ -172,11 +198,11 @@ function updateUI() {
     const mult = getBuildingMult(b.id);
 
     document.getElementById(`icon-${b.id}`).textContent = isDiscovered ? b.icon : '❓';
-    document.getElementById(`name-${b.id}`).textContent = isDiscovered ? b.name : '???';
+    document.getElementById(`name-${b.id}`).textContent = isDiscovered ? getBuildingName(b) : '???';
     document.getElementById(`count-${b.id}`).textContent = owned;
     document.getElementById(`desc-${b.id}`).textContent = isDiscovered
-      ? `+${formatNum(b.baseCps * mult)}/сек` + (b.baseClick > 0 ? ` • +${formatNum(b.baseClick * mult)} клик` : '')
-      : 'Накопите больше FLOPS для анализа';
+      ? `+${formatNum(b.baseCps * mult)}/s` + (b.baseClick > 0 ? ` • +${formatNum(b.baseClick * mult)} tap` : '')
+      : t('needMoreFlops');
     document.getElementById(`qty-${b.id}`).textContent = `x${res.count}`;
     document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
 
@@ -200,6 +226,11 @@ function updateUI() {
       el.classList.toggle('locked', !canBuy);
     }
   });
+
+  const buyAllBtn = document.getElementById('buy-all-upg-btn');
+  if (buyAllBtn) {
+    buyAllBtn.style.display = affordableUpgrades > 1 ? 'block' : 'none';
+  }
 
   const badge = document.getElementById('upg-badge');
   badge.style.display = affordableUpgrades > 0 ? 'inline-block' : 'none';
@@ -229,6 +260,7 @@ document.querySelectorAll('.mult-btn').forEach(btn => {
 document.getElementById('sound-btn').addEventListener('click', (e) => {
   state.soundEnabled = !state.soundEnabled;
   e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
+  if (typeof syncAudioMuteState === 'function') syncAudioMuteState();
 });
 
 document.getElementById('ad-boost-btn')?.addEventListener('click', watchAdForBoost);
@@ -263,6 +295,7 @@ function gameLoop(now) {
 
 loadGame();
 ensureActiveQuest();
+applyLanguage(currentLang);
 currentEraIndex = getCurrentEra();
 applyEraVisuals(currentEraIndex, false);
 initYandexSDK();
