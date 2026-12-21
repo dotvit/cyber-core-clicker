@@ -1,0 +1,49 @@
+name: Проверка игры и сборка ZIP для Яндекс Игр
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачивание файлов репозитория
+        uses: actions/checkout@v4
+
+      - name: Проверка наличия всех файлов проекта
+        run: |
+          FILES="index.html style.css data.js upgrades.js fx.js evolution.js events.js game.js"
+          for f in $FILES; do
+            if [ ! -f "$f" ]; then
+              echo "❌ ОШИБКА: Не найден файл $f"
+              exit 1
+            fi
+            echo "✅ Найден: $f"
+          done
+
+      - name: Проверка синтаксиса JavaScript (Node.js)
+        run: |
+          for js in *.js; do
+            node --check "$js"
+            echo "✅ Синтаксис корректен: $js"
+          done
+
+      - name: Проверка подключения SDK и скриптов в index.html
+        run: |
+          grep -q '/sdk.js' index.html || (echo "❌ Нет /sdk.js в index.html" && exit 1)
+          for js in data.js upgrades.js fx.js evolution.js events.js game.js; do
+            grep -q "$js" index.html || (echo "❌ Скрипт $js не подключен в index.html" && exit 1)
+          done
+          echo "✅ Все скрипты корректно подключены в index.html"
+
+      - name: Упаковка чистого архива для Яндекс Игр
+        run: |
+          zip -r cyber-core-yandex.zip index.html style.css *.js
+
+      - name: Сохранение архива для скачивания
+        uses: actions/upload-artifact@v4
+        with:
+          name: yandex-games-build
+          path: cyber-core-yandex.zip
