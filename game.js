@@ -14,7 +14,8 @@ coreTarget.addEventListener('pointerdown', (e) => {
   advanceQuest('clicks', 1);
 
   if (!state.isOverclocked) {
-    const heatStep = hasPerk('perk_heat') ? 8.8 : 6.5;
+    const heatLvl = typeof getPerkLevel === 'function' ? getPerkLevel('perk_heat') : 0;
+    const heatStep = 6.5 * (1 + heatLvl * 0.15);
     state.heat = Math.min(100, state.heat + heatStep);
     if (state.heat >= 100) {
       state.isOverclocked = true;
