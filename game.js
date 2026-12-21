@@ -173,6 +173,18 @@ function updateUI() {
     if (typeof triggerHaptic === 'function') triggerHaptic(35);
   }
 
+  const nameLabel = document.getElementById('era-name-label');
+  if (nameLabel) {
+    const curEra = ERAS_CONFIG[currentEraIndex];
+    const nextEra = ERAS_CONFIG[currentEraIndex + 1];
+    if (nextEra) {
+      const pct = Math.min(99, Math.floor((state.totalScore / nextEra.req) * 100));
+      nameLabel.textContent = `${curEra.tier} • ${curEra.name} (${pct}%)`;
+    } else {
+      nameLabel.textContent = `${curEra.tier} • ${curEra.name} (MAX)`;
+    }
+  }
+
   const boostBtn = document.getElementById('ad-boost-btn');
   if (boostBtn) {
     const left = Math.max(0, Math.ceil((adBoostEndTime - Date.now()) / 1000));
@@ -203,7 +215,7 @@ function updateUI() {
     document.getElementById(`desc-${b.id}`).textContent = isDiscovered
       ? `+${formatNum(b.baseCps * mult)}/s` + (b.baseClick > 0 ? ` • +${formatNum(b.baseClick * mult)} tap` : '')
       : t('needMoreFlops');
-    document.getElementById(`qty-${b.id}`).textContent = `x${res.count}`;
+    document.getElementById(`qty-${b.id}`).textContent = state.buyMult === 'max' ? `MAX (x${res.count})` : `x${res.count}`;
     document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
 
     card.classList.toggle('can-buy', state.score >= res.cost);
@@ -298,6 +310,7 @@ ensureActiveQuest();
 applyLanguage(currentLang);
 currentEraIndex = getCurrentEra();
 applyEraVisuals(currentEraIndex, false);
+if (typeof initDesktopBackdrop === 'function') initDesktopBackdrop();
 initYandexSDK();
 renderBuildings();
 renderUpgrades();
