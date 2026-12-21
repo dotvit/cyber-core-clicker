@@ -78,33 +78,34 @@ const ACH_I18N = {
     pkt_1: ['Interceptor', 'Catch a bonus packet'],
     pkt_10: ['Data Hunter', 'Catch 10 bonus packets'],
     pres_1: ['AI Rebirth', 'Perform 1 Prestige']
-  },
-  de: {
-    tap_1: ['Erster Impuls', 'Klicke 1-mal auf den Kern'],
-    tap_100: ['Finger-Aufwärmen', 'Mache 100 Klicks'],
-    tap_1000: ['Cyber-Finger', 'Mache 1.000 Klicks'],
-    tap_5000: ['Überschall-Tipp', 'Mache 5.000 Klicks'],
-    score_1k: ['Erstes Tausend', 'Erreiche 1.000 FLOPS'],
-    score_1m: ['Megaflops', 'Erreiche 1M FLOPS'],
-    score_1b: ['Gigaflops', 'Erreiche 1B FLOPS'],
-    score_1t: ['Teraflops', 'Erreiche 1T FLOPS'],
-    score_1qa: ['Petaflops', 'Erreiche 1Qa FLOPS'],
-    score_1qi: ['Exaflops', 'Erreiche 1Qi FLOPS'],
-    bld_1: ['Start der Automation', 'Kaufe 1 Gebäude'],
-    bld_50: ['Kleines Rechenzentrum', 'Besitze 50 Gebäude'],
-    bld_200: ['Rechen-Imperium', 'Besitze 200 Gebäude'],
-    bld_500: ['IT-Konzern', 'Besitze 500 Gebäude'],
-    bld_1000: ['Techpark-Architekt', 'Besitze 1.000 Gebäude'],
-    upg_5: ['Ingenieur', 'Erforsche 5 Technologien'],
-    upg_25: ['Chefkonstrukteur', 'Erforsche 25 Technologien'],
-    upg_60: ['Entwicklungsgenie', 'Erforsche 60 Technologien'],
-    oc_1: ['Heißer Start', 'Aktiviere Overclock'],
-    oc_15: ['Frequenzmeister', 'Aktiviere Overclock 15-mal'],
-    pkt_1: ['Abfangjäger', 'Fange ein Bonuspaket'],
-    pkt_10: ['Datenjäger', 'Fange 10 Bonuspakete'],
-    pres_1: ['KI-Wiedergeburt', 'Führe 1 Prestige durch']
   }
 };
+ACH_I18N.de = {
+  tap_1: ['Erster Impuls', 'Klicke 1-mal auf den Kern'],
+  tap_100: ['Finger-Aufwärmen', 'Mache 100 Klicks'],
+  tap_1000: ['Cyber-Finger', 'Mache 1.000 Klicks'],
+  tap_5000: ['Überschall-Tipp', 'Mache 5.000 Klicks'],
+  score_1k: ['Erstes Tausend', 'Erreiche 1.000 FLOPS'],
+  score_1m: ['Megaflops', 'Erreiche 1M FLOPS'],
+  score_1b: ['Gigaflops', 'Erreiche 1B FLOPS'],
+  score_1t: ['Teraflops', 'Erreiche 1T FLOPS'],
+  score_1qa: ['Petaflops', 'Erreiche 1Qa FLOPS'],
+  score_1qi: ['Exaflops', 'Erreiche 1Qi FLOPS'],
+  bld_1: ['Start der Automation', 'Kaufe 1 Gebäude'],
+  bld_50: ['Kleines Rechenzentrum', 'Besitze 50 Gebäude'],
+  bld_200: ['Rechen-Imperium', 'Besitze 200 Gebäude'],
+  bld_500: ['IT-Konzern', 'Besitze 500 Gebäude'],
+  bld_1000: ['Techpark-Architekt', 'Besitze 1.000 Gebäude'],
+  upg_5: ['Ingenieur', 'Erforsche 5 Technologien'],
+  upg_25: ['Chefkonstrukteur', 'Erforsche 25 Technologien'],
+  upg_60: ['Entwicklungsgenie', 'Erforsche 60 Technologien'],
+  oc_1: ['Heißer Start', 'Aktiviere Overclock'],
+  oc_15: ['Frequenzmeister', 'Aktiviere Overclock 15-mal'],
+  pkt_1: ['Abfangjäger', 'Fange ein Bonuspaket'],
+  pkt_10: ['Datenjäger', 'Fange 10 Bonuspakete'],
+  pres_1: ['KI-Wiedergeburt', 'Führe 1 Prestige durch']
+};
+
 ACH_I18N.es = {
   tap_1: ['Primer Impulso', 'Haz 1 clic en el Núcleo'],
   tap_100: ['Calentamiento', 'Haz 100 clics'],
@@ -182,7 +183,6 @@ ACH_I18N.kk = {
   pkt_10: ['Деректер аңшысы', '10 бонустық пакетті ұстау'],
   pres_1: ['ЖИ қайта туылуы', '1 рет Престиж жасау']
 };
-
 function getAchInfo(id) {
   const pack = ACH_I18N[currentLang] || ACH_I18N.ru;
   return pack[id] || ACH_I18N.ru[id] || new Array('', '');
@@ -245,7 +245,8 @@ function renderAchievementsTab() {
         ${isReady ? t('claimReward') : t('inProgress')}
       </button>
       <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
-        ${t('achievements')} <b>${unlockedCount} / ${ACHIEVEMENTS_CONFIG.length}</b> • ${t('bonus')} <b style="color:var(--gold)">+${unlockedCount * 2}%</b>
+        <div>${t('achievements')} <b>${unlockedCount} / ${ACHIEVEMENTS_CONFIG.length}</b> • ${t('bonus')} <b style="color:var(--gold)">+${unlockedCount * 2}%</b></div>
+        <div class="item-desc" style="margin-top:4px;">${t('achRule')}</div>
       </div>
     `;
   }
