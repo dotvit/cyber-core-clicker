@@ -170,12 +170,16 @@ function initYandexSDK() {
   if (typeof YaGames === 'undefined') return;
   YaGames.init().then(_ysdk => {
     ysdk = _ysdk;
+    if (ysdk.environment?.i18n?.lang && typeof applyLanguage === 'function') {
+      applyLanguage(ysdk.environment.i18n.lang);
+    }
     ysdk.features?.LoadingAPI?.ready();
     ysdk.features?.GameplayAPI?.start();
     ysdk.getLeaderboards().then(_lb => { lb = _lb; }).catch(() => {});
     if (typeof initYandexPlayerAndCloud === 'function') initYandexPlayerAndCloud();
   }).catch(() => {});
 }
+
 
 function watchAdForBoost() {
   const activate = () => {
