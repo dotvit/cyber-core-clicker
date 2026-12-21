@@ -1,3 +1,17 @@
+// Жёсткая блокировка масштабирования двойным тапом и щипком на мобильных (особенно iOS Safari)
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 350) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
 const appEl = document.getElementById('app');
 const coreTarget = document.getElementById('core-target');
 const buildingsListEl = document.getElementById('buildings-list');
