@@ -28,6 +28,7 @@ const state = {
   overclockCount: 0,
   packetsCaught: 0,
   neuroChips: 0,
+  totalEarnedChips: 0,
   baseClickPower: 1,
   critChance: 0.08,
   critMult: 4,
@@ -76,6 +77,9 @@ function getGlobalMult() {
 
   const chipsBonus = 1 + ((state.neuroChips || 0) * 0.1);
   mult *= chipsBonus;
+
+  const synLvl = typeof getPerkLevel === 'function' ? getPerkLevel('perk_synergy') : 0;
+  if (synLvl > 0) mult *= (1 + synLvl * 0.25);
 
   const achCount = typeof getUnlockedAchievementsCount === 'function' ? getUnlockedAchievementsCount() : 0;
   mult *= (1 + achCount * 0.02);
