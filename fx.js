@@ -1,5 +1,8 @@
 class SoundFX {
-  constructor() { this.ctx = null; }
+  constructor() {
+    this.ctx = null;
+    this.lastTapSound = 0;
+  }
 
   init() {
     if (!this.ctx) {
@@ -13,6 +16,10 @@ class SoundFX {
 
   playTap(isCrit = false, isOverclock = false) {
     if (!state.soundEnabled) return;
+    const nowMs = performance.now();
+    if (!isCrit && nowMs - this.lastTapSound < 40) return;
+    this.lastTapSound = nowMs;
+
     this.init();
     if (!this.ctx) return;
 
@@ -341,34 +348,9 @@ function spawnFloatingText(x, y, text, isCrit) {
   });
 }
 
-let iosHapticLabel = null;
-function initIosHaptic() {
-  if (iosHapticLabel || typeof document === 'undefined') return;
-  const input = document.createElement('input');
-  input.type = 'checkbox';
-  input.id = 'ios-haptic-switch';
-  input.setAttribute('switch', '');
-  input.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;';
-
-  const label = document.createElement('label');
-  label.htmlFor = 'ios-haptic-switch';
-  label.style.cssText = 'position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none;';
-
-  document.body.appendChild(input);
-  document.body.appendChild(label);
-  iosHapticLabel = label;
-}
-
 function triggerHaptic(ms = 12) {
   if (!state.vibroEnabled) return;
   if (navigator.vibrate) {
-    try {
-      navigator.vibrate(ms);
-      return;
-    } catch (e) {}
+    try { navigator.vibrate(ms); } catch (e) {}
   }
-  try {
-    if (!iosHapticLabel) initIosHaptic();
-    if (iosHapticLabel) iosHapticLabel.click();
-  } catch (e) {}
 }
