@@ -29,10 +29,20 @@ function getCurrentEra() {
 function applyEraVisuals(idx, isUpgrade = false) {
   const era = ERAS_CONFIG[idx];
   document.getElementById('tier-badge').textContent = era.tier;
-  document.querySelector('.chip-icon').textContent = era.icon;
   document.documentElement.style.setProperty('--accent', era.color);
   document.documentElement.style.setProperty('--accent-glow', era.color + '77');
   appEl.style.background = `radial-gradient(circle at 50% 25%, ${era.bg} 0%, var(--bg-dark) 72%)`;
+
+  const chipIconEl = document.querySelector('.chip-icon');
+  const spritePath = `assets/era_${idx + 1}.webp`;
+  const testImg = new Image();
+  testImg.onload = () => {
+    chipIconEl.innerHTML = `<img src="${spritePath}" class="era-sprite" alt="${era.name}">`;
+  };
+  testImg.onerror = () => {
+    chipIconEl.textContent = era.icon;
+  };
+  testImg.src = spritePath;
 
   if (isUpgrade) {
     sfx.playBuy();
@@ -41,6 +51,7 @@ function applyEraVisuals(idx, isUpgrade = false) {
     appEl.classList.add('shake');
   }
 }
+
 
 function calcPendingChips() {
   if (state.totalScore < 1e7) return 0;
