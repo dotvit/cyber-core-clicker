@@ -139,8 +139,16 @@ function drawLightningBolt(b) {
   ctx.stroke();
   ctx.restore();
 }
+let droneAngle = 0;
+let lastDroneTime = performance.now() / 1000;
 
 function drawOrbitalDrones(nowSec, cx, cy) {
+  const dt = Math.min(0.1, Math.max(0, nowSec - lastDroneTime));
+  lastDroneTime = nowSec;
+
+  const speed = state.isOverclocked ? 0.55 : 0.22;
+  droneAngle += speed * dt;
+
   const ownedBuildings = new Array();
   BUILDINGS_CONFIG.forEach((b, idx) => {
     const count = state.buildings[b.id] || 0;
@@ -169,8 +177,8 @@ function drawOrbitalDrones(nowSec, cx, cy) {
     const posInRing = Math.floor(activeIdx / 2);
     const baseAngle = (posInRing / Math.max(1, sameRingItems.length)) * Math.PI * 2;
 
-    const speed = (state.isOverclocked ? 0.55 : 0.22) * (ring === 0 ? 1 : -1);
-    const angle = baseAngle + nowSec * speed;
+    const direction = ring === 0 ? 1 : -1;
+    const angle = baseAngle + droneAngle * direction;
 
     const dx = cx + Math.cos(angle) * orbitRx;
     const dy = cy + Math.sin(angle) * orbitRy;
@@ -208,6 +216,7 @@ function drawOrbitalDrones(nowSec, cx, cy) {
     ctx.restore();
   });
 }
+
 
 function updateAndDrawParticles() {
   const w = canvas.width;
