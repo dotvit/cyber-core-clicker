@@ -1,17 +1,18 @@
 const ERAS_CONFIG = [
-  { tier: 'MK-I', name: 'Калькулятор 80-х', icon: '📟', req: 0, color: '#00f0ff', bg: '#132038' },
-  { tier: 'MK-II', name: 'Домашний ПК', icon: '🖥️', req: 2500, color: '#38bdf8', bg: '#0f2942' },
-  { tier: 'MK-III', name: 'Игровая станция', icon: '🎮', req: 75000, color: '#818cf8', bg: '#1e1b4b' },
-  { tier: 'MK-IV', name: 'Майнинг-ангар', icon: '⛏️', req: 2.5e6, color: '#a855f7', bg: '#2e1065' },
-  { tier: 'MK-V', name: 'Облачный ЦОД', icon: '☁️', req: 1e8, color: '#ec4899', bg: '#4a044e' },
-  { tier: 'MK-VI', name: 'Нейро-матрица', icon: '🧠', req: 5e9, color: '#f43f5e', bg: '#4c0519' },
-  { tier: 'MK-VII', name: 'Квантовое ядро', icon: '⚛️', req: 3e11, color: '#f97316', bg: '#431407' },
-  { tier: 'MK-VIII', name: 'Орбитальный ИИ', icon: '🛰️', req: 2e13, color: '#eab308', bg: '#422006' },
-  { tier: 'MK-IX', name: 'Звёздный реактор', icon: '☀️', req: 1.5e15, color: '#84cc16', bg: '#1a2e05' },
-  { tier: 'MK-X', name: 'Сфера Дайсона', icon: '🌐', req: 1e18, color: '#10b981', bg: '#022c22' },
-  { tier: 'MK-XI', name: 'Тёмная Сингулярность', icon: '🕳️', req: 1e21, color: '#06b6d4', bg: '#083344' },
-  { tier: 'OMEGA-XII', name: 'Сверхразум Вселенной', icon: '👁️', req: 1e25, color: '#fbbf24', bg: '#3b2604' }
+  { tier: 'MK-I', name: 'Старый калькулятор', icon: '📟', req: 0, color: '#00f0ff', bg: '#132038' },
+  { tier: 'MK-II', name: 'Домашний ПК из 2000-х', icon: '🖥️', req: 2500, color: '#38bdf8', bg: '#0f2942' },
+  { tier: 'MK-III', name: 'Кастомный игровой ПК', icon: '🎮', req: 75000, color: '#818cf8', bg: '#1e1b4b' },
+  { tier: 'MK-IV', name: 'Гаражная майнинг-ферма', icon: '⛏️', req: 2.5e6, color: '#a855f7', bg: '#2e1065' },
+  { tier: 'MK-V', name: 'Профессиональный сервер', icon: '🗄️', req: 1e8, color: '#ec4899', bg: '#4a044e' },
+  { tier: 'MK-VI', name: 'Массив графических ускорителей', icon: '📼', req: 5e9, color: '#f43f5e', bg: '#4c0519' },
+  { tier: 'MK-VII', name: 'Модульный дата-центр', icon: '🏢', req: 3e11, color: '#f97316', bg: '#431407' },
+  { tier: 'MK-VIII', name: 'Нейросетевой мейнфрейм', icon: '🧠', req: 2e13, color: '#eab308', bg: '#422006' },
+  { tier: 'MK-IX', name: 'Криогенный суперкомпьютер', icon: '🧊', req: 1.5e15, color: '#84cc16', bg: '#1a2e05' },
+  { tier: 'MK-X', name: 'Оптический фотонный чип', icon: '💎', req: 1e18, color: '#10b981', bg: '#022c22' },
+  { tier: 'MK-XI', name: 'Квантовый криостат', icon: '⚛️', req: 1e21, color: '#06b6d4', bg: '#083344' },
+  { tier: 'OMEGA-XII', name: 'Главное Ядро Технопарка', icon: '🏛️', req: 1e25, color: '#fbbf24', bg: '#3b2604' }
 ];
+
 
 let currentEraIndex = 0;
 let ysdk = null;
