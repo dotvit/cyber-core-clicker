@@ -65,7 +65,6 @@ function initDesktopBackdrop() {
     const item = document.createElement('div');
     item.className = 'bg-float-item';
 
-    // Распределяем строго по левому (2%..22%) и правому (76%..95%) полям десктопа
     const isLeft = i % 2 === 0;
     const leftPct = isLeft ? (2 + Math.random() * 19) : (76 + Math.random() * 19);
     const sizePx = 44 + Math.random() * 34;
@@ -94,8 +93,10 @@ function initDesktopBackdrop() {
 }
 
 function calcPendingChips() {
-  if (state.totalScore < 1e7) return 0;
-  return Math.floor(Math.cbrt(state.totalScore / 1e7));
+  if (state.totalScore < 1e10) return 0;
+  const rawTotal = Math.floor(Math.pow(state.totalScore / 1e10, 0.22));
+  const alreadyEarned = state.totalEarnedChips || 0;
+  return Math.max(0, rawTotal - alreadyEarned);
 }
 
 function doPrestige() {
@@ -103,19 +104,23 @@ function doPrestige() {
   if (pending <= 0) return;
 
   state.neuroChips = (state.neuroChips || 0) + pending;
+  state.totalEarnedChips = (state.totalEarnedChips || 0) + pending;
   state.score = 0;
   state.totalScore = 0;
   state.heat = 0;
   state.isOverclocked = false;
-  state.critChance = hasPerk('perk_crit') ? 0.18 : 0.08;
-  state.critMult = hasPerk('perk_crit') ? 8 : 4;
+
+  const critLvl = getPerkLevel('perk_crit');
+  state.critChance = Math.min(0.85, 0.08 + critLvl * 0.02);
+  state.critMult = 4 + critLvl * 2;
   state.overclockMult = 5;
   state.purchasedUpgrades = {};
   BUILDINGS_CONFIG.forEach(b => { state.buildings[b.id] = 0; });
 
-  if (hasPerk('perk_start')) {
-    state.buildings['cursor'] = 15;
-    state.buildings['cooler'] = 5;
+  const startLvl = getPerkLevel('perk_start');
+  if (startLvl > 0) {
+    state.buildings['cursor'] = startLvl * 10;
+    state.buildings['cooler'] = startLvl * 5;
   }
 
   currentEraIndex = 0;
@@ -136,18 +141,21 @@ function renderEvolutionTab() {
   const chips = state.neuroChips || 0;
   const pending = calcPendingChips();
 
-  let perksHtml = '<div class="evo-title" style="margin-top:12px;">🛒 Магазин Нейро-чипов (Навсегда)</div>';
+  let perksHtml = '<div class="evo-title" style="margin-top:12px;">🛒 Магазин Нейро-чипов (Улучшения навсегда)</div>';
   PRESTIGE_PERKS.forEach(p => {
-    const bought = hasPerk(p.id);
-    const canBuy = !bought && chips >= p.cost;
+    const lvl = getPerkLevel(p.id);
+    const isMax = lvl >= p.maxLevel;
+    const cost = getPerkCost(p);
+    const canBuy = !isMax && chips >= cost;
+
     perksHtml += `
-      <div class="item-card ${bought ? 'can-buy' : (canBuy ? 'can-buy' : 'locked')}" style="margin-top:6px;">
+      <div class="item-card ${isMax ? 'can-buy' : (canBuy ? 'can-buy' : 'locked')}" style="margin-top:6px;">
         <div class="item-info">
-          <h4>${p.name} ${bought ? '✅' : ''}</h4>
-          <div class="item-desc">${p.desc}</div>
+          <h4>${p.name} <span class="item-count">Ур. ${lvl}/${p.maxLevel}</span></h4>
+          <div class="item-desc">${isMax ? 'Максимальный уровень достигнут ✅' : getPerkDesc(p)}</div>
         </div>
-        <button class="buy-btn" onclick="buyPrestigePerk('${p.id}')" ${bought || !canBuy ? 'disabled' : ''}>
-          ${bought ? 'Куплено' : p.cost + ' 🧬'}
+        <button class="buy-btn" onclick="buyPrestigePerk('${p.id}')" ${isMax || !canBuy ? 'disabled' : ''}>
+          ${isMax ? 'MAX' : cost + ' 🧬'}
         </button>
       </div>
     `;
@@ -161,7 +169,7 @@ function renderEvolutionTab() {
     <div class="evo-card prestige-card">
       <div class="evo-title">🧬 Престиж (Перезагрузка Ядра)</div>
       <div class="item-desc">Свободные Нейро-чипы: <b style="color:var(--gold)">${chips} 🧬</b> (+${chips * 10}% ко всему доходу)</div>
-      <div class="item-desc" style="margin-top:4px">При сбросе вы получите: <b style="color:var(--gold)">+${pending} чипов</b> (нужно от 10M FLOPS)</div>
+      <div class="item-desc" style="margin-top:4px">При сбросе вы получите: <b style="color:var(--gold)">+${pending} чипов</b> (нужно от 10B FLOPS)</div>
       <button id="prestige-btn" class="action-btn ${pending > 0 ? 'ready' : ''}" ${pending <= 0 ? 'disabled' : ''}>
         Сбросить прогресс и забрать +${pending} 🧬
       </button>
@@ -185,6 +193,7 @@ function saveGame() {
     prestigePerks: state.prestigePerks || {},
     quest: state.quest || null,
     neuroChips: state.neuroChips || 0,
+    totalEarnedChips: state.totalEarnedChips || 0,
     critChance: state.critChance,
     critMult: state.critMult,
     overclockMult: state.overclockMult,
@@ -204,7 +213,8 @@ function loadGame() {
     if (saved.lastSave) {
       const offlineSec = Math.min(28800, (Date.now() - saved.lastSave) / 1000);
       if (offlineSec > 15) {
-        const mult = hasPerk('perk_offline') ? 1.0 : 0.5;
+        const offLvl = typeof getPerkLevel === 'function' ? getPerkLevel('perk_offline') : 0;
+        const mult = 0.5 + offLvl * 0.1;
         const offlineGain = getCps() * offlineSec * mult;
         if (typeof showOfflineModal === 'function') {
           setTimeout(() => showOfflineModal(offlineGain), 400);
