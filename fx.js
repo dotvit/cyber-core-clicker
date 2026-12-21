@@ -62,9 +62,9 @@ const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
 const coreZone = document.getElementById('core-zone');
 
-const particles = [];
-const shockwaves = [];
-const bolts = [];
+const particles = new Array();
+const shockwaves = new Array();
+const bolts = new Array();
 const bgStars = Array.from({ length: 28 }, () => ({
   x: Math.random(),
   y: Math.random(),
@@ -72,10 +72,12 @@ const bgStars = Array.from({ length: 28 }, () => ({
   size: 1 + Math.random() * 1.8
 }));
 
-const DRONE_COLORS = [
-  '#00f0ff', '#38bdf8', '#818cf8', '#a855f7', '#ec4899',
-  '#f43f5e', '#f97316', '#eab308', '#84cc16', '#10b981'
-];
+const DRONE_COLORS = new Array(
+  '#00f0ff', '#38bdf8', '#6366f1', '#a855f7', '#ec4899',
+  '#f43f5e', '#f97316', '#eab308', '#84cc16', '#10b981',
+  '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef',
+  '#fb7185', '#fb923c', '#facc15', '#a3e635', '#34d399'
+);
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -91,15 +93,13 @@ function getAccentColor() {
 
 function spawnParticles(x, y, count, isCrit) {
   const cx = canvas.width / 2;
-  const cy = canvas.height / 2 + 10;
+  const cy = canvas.height / 2 + 4;
   const color = isCrit ? '#fbbf24' : getAccentColor();
 
-  // Ударная волна от Ядра
   if (shockwaves.length < 8) {
-    shockwaves.push({ x: cx, y: cy, radius: 56, maxRadius: isCrit ? 165 : 120, alpha: isCrit ? 0.75 : 0.45, color });
+    shockwaves.push({ x: cx, y: cy, radius: 82, maxRadius: isCrit ? 190 : 145, alpha: isCrit ? 0.75 : 0.45, color });
   }
 
-  // Энергетическая молния от точки клика к центру Ядра
   if (bolts.length < 6) {
     bolts.push({ x1: x, y1: y, x2: cx, y2: cy, alpha: 1, color });
   }
@@ -118,7 +118,6 @@ function spawnParticles(x, y, count, isCrit) {
     });
   }
 }
-
 function drawLightningBolt(b) {
   ctx.save();
   ctx.strokeStyle = b.color;
@@ -142,45 +141,71 @@ function drawLightningBolt(b) {
 }
 
 function drawOrbitalDrones(nowSec, cx, cy) {
-  let activeIndex = 0;
+  const ownedBuildings = new Array();
   BUILDINGS_CONFIG.forEach((b, idx) => {
     const count = state.buildings[b.id] || 0;
-    if (count <= 0) return;
+    if (count > 0) ownedBuildings.push({ b, idx, count });
+  });
 
-    const ring = activeIndex % 3;
-    const orbitR = 96 + ring * 18;
-    const speed = (state.isOverclocked ? 1.8 : 0.75) * (ring % 2 === 0 ? 1 : -1) + (idx * 0.04);
-    const angle = nowSec * speed + idx * 1.1;
+  if (ownedBuildings.length === 0) return;
 
-    const dx = cx + Math.cos(angle) * orbitR;
-    const dy = cy + Math.sin(angle) * (orbitR * 0.72); // Легкая 3D-перспектива орбиты
-    const color = state.isOverclocked ? '#ff3b5c' : DRONE_COLORS[idx % DRONE_COLORS.length];
-    const size = Math.min(5.5, 2.5 + Math.log10(count + 1) * 1.3);
-
-    // Энергетический луч от дрона к Ядру при активном автодоходе
-    if (activeIndex < 8) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.14;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(dx, dy);
-      ctx.lineTo(cx, cy);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Сам спутник-дрон
-    ctx.save();
-    ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.lineWidth = 1;
+  const orbitRadii = new Array(124, 150);
+  orbitRadii.forEach(r => {
     ctx.beginPath();
-    ctx.arc(dx, dy, size, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(cx, cy, r, r * 0.82, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  ownedBuildings.forEach((item, activeIdx) => {
+    const ring = activeIdx % 2;
+    const orbitRx = ring === 0 ? 124 : 150;
+    const orbitRy = orbitRx * 0.82;
+
+    const sameRingItems = ownedBuildings.filter((_, i) => i % 2 === ring);
+    const posInRing = Math.floor(activeIdx / 2);
+    const baseAngle = (posInRing / Math.max(1, sameRingItems.length)) * Math.PI * 2;
+
+    const speed = (state.isOverclocked ? 0.55 : 0.22) * (ring === 0 ? 1 : -1);
+    const angle = baseAngle + nowSec * speed;
+
+    const dx = cx + Math.cos(angle) * orbitRx;
+    const dy = cy + Math.sin(angle) * orbitRy;
+    const color = DRONE_COLORS[item.idx % DRONE_COLORS.length];
+    const radius = 12;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.16;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(dx, dy);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
     ctx.restore();
 
-    activeIndex++;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(dx, dy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const label = item.count >= 1000 ? formatNum(item.count) : String(item.count);
+    ctx.fillText(label, dx, dy + 0.5);
+    ctx.restore();
   });
 }
 
@@ -188,13 +213,12 @@ function updateAndDrawParticles() {
   const w = canvas.width;
   const h = canvas.height;
   const cx = w / 2;
-  const cy = h / 2 + 10;
+  const cy = h / 2 + 4;
   const nowSec = performance.now() / 1000;
   const accent = getAccentColor();
 
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Фоновый поток частиц (ускоряется в режиме Разгона)
   const speedMult = state.isOverclocked ? 4.5 : (getCps() > 0 ? 1.4 : 0.5);
   ctx.fillStyle = accent;
   for (const s of bgStars) {
@@ -207,10 +231,8 @@ function updateAndDrawParticles() {
   }
   ctx.globalAlpha = 1;
 
-  // 2. Орбитальные дроны вокруг Ядра
   drawOrbitalDrones(nowSec, cx, cy);
 
-  // 3. Ударные волны
   for (let i = shockwaves.length - 1; i >= 0; i--) {
     const sw = shockwaves[i];
     sw.radius += 4.2;
@@ -229,7 +251,6 @@ function updateAndDrawParticles() {
     ctx.restore();
   }
 
-  // 4. Энергетические молнии
   for (let i = bolts.length - 1; i >= 0; i--) {
     const b = bolts[i];
     drawLightningBolt(b);
@@ -237,7 +258,6 @@ function updateAndDrawParticles() {
     if (b.alpha <= 0) bolts.splice(i, 1);
   }
 
-  // 5. Искры при клике
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
