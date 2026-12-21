@@ -24,6 +24,10 @@ const BUILDINGS_CONFIG = [
 const state = {
   score: 0,
   totalScore: 0,
+  totalClicks: 0,
+  overclockCount: 0,
+  packetsCaught: 0,
+  neuroChips: 0,
   baseClickPower: 1,
   critChance: 0.08,
   critMult: 4,
@@ -33,7 +37,8 @@ const state = {
   heat: 0,
   isOverclocked: false,
   buildings: {},
-  purchasedUpgrades: {}
+  purchasedUpgrades: {},
+  unlockedAchievements: {}
 };
 
 BUILDINGS_CONFIG.forEach(b => { state.buildings[b.id] = 0; });
@@ -66,14 +71,18 @@ function getBuildingMult(buildingId) {
 function getGlobalMult() {
   let mult = state.isOverclocked ? state.overclockMult : 1;
   if (typeof adBoostEndTime !== 'undefined' && Date.now() < adBoostEndTime) mult *= 2;
+
   const chipsBonus = 1 + ((state.neuroChips || 0) * 0.1);
   mult *= chipsBonus;
+
+  const achCount = typeof getUnlockedAchievementsCount === 'function' ? getUnlockedAchievementsCount() : 0;
+  mult *= (1 + achCount * 0.02);
+
   for (const u of UPGRADES_CONFIG) {
     if (state.purchasedUpgrades[u.id] && u.type === 'global') mult *= u.mult;
   }
   return mult;
 }
-
 
 function getCps() {
   let total = 0;
