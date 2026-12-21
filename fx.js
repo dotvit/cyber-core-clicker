@@ -113,3 +113,8 @@ function spawnFloatingText(x, y, text, isCrit) {
   coreZone.appendChild(el);
   setTimeout(() => el.remove(), 750);
 }
+function triggerHaptic(ms = 12) {
+  if (state.soundEnabled && navigator.vibrate) {
+    try { navigator.vibrate(ms); } catch (e) {}
+  }
+}
