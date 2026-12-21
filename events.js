@@ -25,8 +25,8 @@ function claimOffline(multiplier) {
 
 document.getElementById('claim-normal-btn')?.addEventListener('click', () => claimOffline(1));
 document.getElementById('claim-ad-btn')?.addEventListener('click', () => {
-  if (ysdk) {
-    ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: () => claimOffline(2) } });
+  if (typeof showSafeRewardedAd === 'function') {
+    showSafeRewardedAd(() => claimOffline(2));
   } else {
     claimOffline(2);
   }
