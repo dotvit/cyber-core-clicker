@@ -80,13 +80,15 @@ function spawnGoldenPacket() {
   const removeTimer = setTimeout(() => pkt.remove(), 7600);
 
   let autoTimer = null;
-  if (typeof hasPerk === 'function' && hasPerk('perk_magnet')) {
+  const magLvl = typeof getPerkLevel === 'function' ? getPerkLevel('perk_magnet') : 0;
+  if (magLvl > 0) {
+    const autoDelayMs = Math.max(1500, (6.5 - magLvl * 0.9) * 1000);
     autoTimer = setTimeout(() => {
       if (pkt.parentElement) {
         clearTimeout(removeTimer);
         collectPacket(pkt, coreZone.clientWidth / 2, startY);
       }
-    }, 4000);
+    }, autoDelayMs);
   }
 
   pkt.addEventListener('pointerdown', (e) => {
