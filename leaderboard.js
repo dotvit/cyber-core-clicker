@@ -1,58 +1,100 @@
-function openLeaderboardModal() {
-  const modal = document.getElementById('lb-modal');
-  const list = document.getElementById('lb-list');
-  if (!modal || !list) return;
+const lbModal = document.getElementById('lb-modal');
+const lbList = document.getElementById('lb-list');
 
-  modal.style.display = 'flex';
-  list.innerHTML = `<div class="placeholder-msg">${currentLang === 'en' ? 'Loading...' : 'Загрузка...'}</div>`;
-
-  if (ysdk && lb) {
-    lb.getLeaderboardEntries('top_flops', { quantityTop: 10, includeUser: true, quantityAround: 2 })
-      .then(res => {
-        if (!res.entries || res.entries.length === 0) {
-          renderDemoLeaderboard(list);
-          return;
-        }
-        list.innerHTML = '';
-        res.entries.forEach(entry => {
-          const isMe = res.userRank === entry.rank;
-          const approxFlops = Math.pow(10, entry.score / 1000);
-          const name = entry.player.publicName || (currentLang === 'en' ? 'Cyber Engineer' : 'Кибер-инженер');
-          list.innerHTML += `
-            <div class="lb-row ${isMe ? 'me' : ''}">
-              <span>#${entry.rank} <b>${name}</b></span>
-              <span style="color:var(--gold); font-weight:800;">${formatNum(approxFlops)}</span>
-            </div>
-          `;
-        });
-      })
-      .catch(() => renderDemoLeaderboard(list));
-  } else {
-    renderDemoLeaderboard(list);
+const LB_I18N = {
+  ru: {
+    you: 'Вы',
+    empty: 'Рекордов пока нет. Станьте первым!',
+    mock: 'Доступно после загрузки в Яндекс Игры',
+    error: 'Не удалось загрузить рейтинг'
+  },
+  en: {
+    you: 'You',
+    empty: 'No records yet. Be the first!',
+    mock: 'Available after publishing on Yandex Games',
+    error: 'Failed to load leaderboard'
+  },
+  de: {
+    you: 'Du',
+    empty: 'Noch keine Rekorde. Sei der Erste!',
+    mock: 'Verfügbar nach Veröffentlichung auf Yandex Games',
+    error: 'Bestenliste konnte nicht geladen werden'
+  },
+  es: {
+    you: 'Tú',
+    empty: 'Aún no hay récords. ¡Sé el primero!',
+    mock: 'Disponible tras publicar en Yandex Games',
+    error: 'Error al cargar la clasificación'
+  },
+  fr: {
+    you: 'Vous',
+    empty: 'Aucun record pour le moment. Soyez le premier !',
+    mock: 'Disponible après publication sur Yandex Games',
+    error: 'Échec du chargement du classement'
+  },
+  kk: {
+    you: 'Сіз',
+    empty: 'Әзірге рекордтар жоқ. Бірінші болыңыз!',
+    mock: 'Яндекс Ойындарға жүктегеннен кейін қолжетімді',
+    error: 'Рейтингті жүктеу мүмкін болмады'
   }
-}
+};
 
-function renderDemoLeaderboard(list) {
-  const myScore = Math.max(1, state.totalScore);
-  const rows = [
-    { rank: 1, name: 'NeoArchitect', score: Math.max(myScore * 45, 1e18) },
-    { rank: 2, name: 'QuantumMind', score: Math.max(myScore * 12, 5e14) },
-    { rank: 3, name: 'CyberFox', score: Math.max(myScore * 3.2, 2e11) },
-    { rank: 4, name: currentLang === 'en' ? 'You (Local)' : 'Вы (Локально)', score: myScore, me: true }
-  ].sort((a, b) => b.score - a.score);
+function renderLeaderboardRows(entries, myRank) {
+  const dict = LB_I18N[currentLang] || LB_I18N.ru;
+  if (!entries || entries.length === 0) {
+    lbList.innerHTML = `<div class="placeholder-msg">${dict.empty}</div>`;
+    return;
+  }
 
-  list.innerHTML = '';
-  rows.forEach((r, idx) => {
-    list.innerHTML += `
-      <div class="lb-row ${r.me ? 'me' : ''}">
-        <span>#${idx + 1} <b>${r.name}</b></span>
-        <span style="color:var(--gold); font-weight:800;">${formatNum(r.score)}</span>
-      </div>
+  lbList.innerHTML = '';
+  entries.forEach(entry => {
+    const isMe = entry.rank === myRank;
+    const rawName = entry.player && entry.player.publicName ? entry.player.publicName : `#${entry.rank}`;
+    const name = isMe ? `${rawName} (${dict.you})` : rawName;
+    const scorePower = (entry.score || 0) / 1000;
+    const approxFlops = scorePower > 0 ? formatNum(Math.pow(10, scorePower)) : '0';
+
+    const row = document.createElement('div');
+    row.className = `lb-row ${isMe ? 'me' : ''}`;
+    row.innerHTML = `
+      <span><b>#${entry.rank}</b> ${name}</span>
+      <span style="color:var(--gold); font-weight:800;">${approxFlops} FLOPS</span>
     `;
+    lbList.appendChild(row);
   });
 }
 
-document.getElementById('lb-btn')?.addEventListener('click', openLeaderboardModal);
+function openLeaderboard() {
+  if (!lbModal || !lbList) return;
+  lbModal.style.display = 'flex';
+  const dict = LB_I18N[currentLang] || LB_I18N.ru;
+
+  if (typeof ysdk === 'undefined' || !ysdk || !lb) {
+    const myApprox = formatNum(state.totalScore || 0);
+    lbList.innerHTML = `
+      <div class="lb-row me">
+        <span><b>#1</b> ${dict.you}</span>
+        <span style="color:var(--gold); font-weight:800;">${myApprox} FLOPS</span>
+      </div>
+      <div class="placeholder-msg" style="padding:20px 10px; font-size:12px;">${dict.mock}</div>
+    `;
+    return;
+  }
+
+  lbList.innerHTML = '<div class="placeholder-msg" style="padding:20px;">⏳ ...</div>';
+
+  lb.getLeaderboardEntries('topflops', { quantityTop: 10, includeUser: true, quantityAround: 3 })
+    .then(res => {
+      const myRank = res.userRank || -1;
+      renderLeaderboardRows(res.entries, myRank);
+    })
+    .catch(() => {
+      lbList.innerHTML = `<div class="placeholder-msg">${dict.error}</div>`;
+    });
+}
+
+document.getElementById('lb-btn')?.addEventListener('click', openLeaderboard);
 document.getElementById('close-lb-btn')?.addEventListener('click', () => {
-  document.getElementById('lb-modal').style.display = 'none';
+  if (lbModal) lbModal.style.display = 'none';
 });
