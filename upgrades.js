@@ -1,13 +1,14 @@
 const UPGRADES_CONFIG = [];
 
-const CLICK_UPGRADES = [
-  { id: 'clk_1', name: 'Механические свитчи', desc: 'Клик +1% от CPS, базовый клик x2', cost: 100, reqScore: 40, type: 'click_cps', val: 0.01, mult: 2 },
-  { id: 'clk_2', name: 'Макросы на мышь', desc: 'Клик +2% от CPS, базовый клик x2', cost: 2500, reqScore: 800, type: 'click_cps', val: 0.02, mult: 2 },
+const CLICK_UPGRADES = new Array(
+  { id: 'clk_1', name: 'Механические свитчи', desc: 'Клик +2% от CPS, базовый клик x2', cost: 100, reqScore: 40, type: 'click_cps', val: 0.02, mult: 2 },
+  { id: 'clk_2', name: 'Макросы на мышь', desc: 'Клик +3% от CPS, базовый клик x2', cost: 2500, reqScore: 800, type: 'click_cps', val: 0.03, mult: 2 },
   { id: 'clk_3', name: 'Нейро-интерфейс', desc: 'Клик +4% от CPS, базовый клик x3', cost: 85000, reqScore: 25000, type: 'click_cps', val: 0.04, mult: 3 },
-  { id: 'clk_4', name: 'Прямой поток сознания', desc: 'Клик +7% от CPS, базовый клик x4', cost: 5e6, reqScore: 1.5e6, type: 'click_cps', val: 0.07, mult: 4 },
-  { id: 'clk_5', name: 'Квантовый резонанс тапа', desc: 'Клик +12% от CPS, базовый клик x5', cost: 4e8, reqScore: 1e8, type: 'click_cps', val: 0.12, mult: 5 },
-  { id: 'clk_6', name: 'Сингулярный импульс', desc: 'Клик +20% от CPS, базовый клик x10', cost: 6e10, reqScore: 1.5e10, type: 'click_cps', val: 0.20, mult: 10 }
-];
+  { id: 'clk_4', name: 'Прямой поток сознания', desc: 'Клик +5% от CPS, базовый клик x4', cost: 5e6, reqScore: 1.5e6, type: 'click_cps', val: 0.05, mult: 4 },
+  { id: 'clk_5', name: 'Оптоволоконный отклик', desc: 'Клик +6% от CPS, базовый клик x5', cost: 4e8, reqScore: 1e8, type: 'click_cps', val: 0.06, mult: 5 },
+  { id: 'clk_6', name: 'Синхронизация ядра', desc: 'Клик +7% от CPS, базовый клик x8', cost: 6e10, reqScore: 1.5e10, type: 'click_cps', val: 0.07, mult: 8 }
+);
+
 
 const SYSTEM_UPGRADES = [
   { id: 'crit_1', name: 'Разгон шины данных', desc: 'Шанс крита +5%, сила крита x6', cost: 1500, reqScore: 500, type: 'crit', chance: 0.05, mult: 6 },
