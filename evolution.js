@@ -1,16 +1,16 @@
 const ERAS_CONFIG = new Array(
   { tier: 'MK-I', name: 'Старый калькулятор', icon: '📟', req: 0, color: '#00f0ff', bg: '#132038' },
-  { tier: 'MK-II', name: 'Домашний ПК из 2000-х', icon: '🖥️', req: 2500, color: '#38bdf8', bg: '#0f2942' },
-  { tier: 'MK-III', name: 'Кастомный игровой ПК', icon: '🎮', req: 75000, color: '#818cf8', bg: '#1e1b4b' },
-  { tier: 'MK-IV', name: 'Гаражная майнинг-ферма', icon: '⛏️', req: 2.5e6, color: '#a855f7', bg: '#2e1065' },
-  { tier: 'MK-V', name: 'Профессиональный сервер', icon: '🗄️', req: 1e8, color: '#ec4899', bg: '#4a044e' },
-  { tier: 'MK-VI', name: 'Массив графических ускорителей', icon: '📼', req: 5e9, color: '#f43f5e', bg: '#4c0519' },
-  { tier: 'MK-VII', name: 'Модульный дата-центр', icon: '🏢', req: 3e11, color: '#f97316', bg: '#431407' },
-  { tier: 'MK-VIII', name: 'Нейросетевой мейнфрейм', icon: '🧠', req: 2e13, color: '#eab308', bg: '#422006' },
-  { tier: 'MK-IX', name: 'Криогенный суперкомпьютер', icon: '🧊', req: 1.5e15, color: '#84cc16', bg: '#1a2e05' },
-  { tier: 'MK-X', name: 'Оптический фотонный чип', icon: '💎', req: 1e18, color: '#10b981', bg: '#022c22' },
-  { tier: 'MK-XI', name: 'Квантовый криостат', icon: '⚛️', req: 1e21, color: '#06b6d4', bg: '#083344' },
-  { tier: 'OMEGA-XII', name: 'Главное Ядро Технопарка', icon: '🏛️', req: 1e25, color: '#fbbf24', bg: '#3b2604' }
+  { tier: 'MK-II', name: 'Домашний ПК из 2000-х', icon: '🖥️', req: 25000, color: '#38bdf8', bg: '#0f2942' },
+  { tier: 'MK-III', name: 'Кастомный игровой ПК', icon: '🎮', req: 1.5e6, color: '#818cf8', bg: '#1e1b4b' },
+  { tier: 'MK-IV', name: 'Гаражная майнинг-ферма', icon: '⛏️', req: 1e8, color: '#a855f7', bg: '#2e1065' },
+  { tier: 'MK-V', name: 'Профессиональный сервер', icon: '🗄️', req: 1e10, color: '#ec4899', bg: '#4a044e' },
+  { tier: 'MK-VI', name: 'Массив графических ускорителей', icon: '📼', req: 1.5e12, color: '#f43f5e', bg: '#4c0519' },
+  { tier: 'MK-VII', name: 'Модульный дата-центр', icon: '🏢', req: 2.5e14, color: '#f97316', bg: '#431407' },
+  { tier: 'MK-VIII', name: 'Нейросетевой мейнфрейм', icon: '🧠', req: 5e16, color: '#eab308', bg: '#422006' },
+  { tier: 'MK-IX', name: 'Криогенный суперкомпьютер', icon: '🧊', req: 1e19, color: '#84cc16', bg: '#1a2e05' },
+  { tier: 'MK-X', name: 'Оптический фотонный чип', icon: '💎', req: 2.5e21, color: '#10b981', bg: '#022c22' },
+  { tier: 'MK-XI', name: 'Квантовый криостат', icon: '⚛️', req: 5e23, color: '#06b6d4', bg: '#083344' },
+  { tier: 'OMEGA-XII', name: 'Главное Ядро Технопарка', icon: '🏛️', req: 1e26, color: '#fbbf24', bg: '#3b2604' }
 );
 
 let currentEraIndex = 0;
@@ -29,8 +29,6 @@ function getCurrentEra() {
 function applyEraVisuals(idx, isUpgrade = false) {
   const era = ERAS_CONFIG[idx];
   document.getElementById('tier-badge').textContent = era.tier;
-  const nameLabel = document.getElementById('era-name-label');
-  if (nameLabel) nameLabel.textContent = `${era.tier} • ${era.name}`;
 
   document.documentElement.style.setProperty('--accent', era.color);
   document.documentElement.style.setProperty('--accent-glow', era.color + '77');
@@ -52,6 +50,46 @@ function applyEraVisuals(idx, isUpgrade = false) {
     appEl.classList.remove('shake');
     void appEl.offsetWidth;
     appEl.classList.add('shake');
+  }
+}
+
+function initDesktopBackdrop() {
+  const bgContainer = document.getElementById('desktop-bg-flow');
+  if (!bgContainer || window.innerWidth <= 620) return;
+
+  bgContainer.innerHTML = '';
+  const totalItems = 18;
+  for (let i = 0; i < totalItems; i++) {
+    const eraIdx = i % ERAS_CONFIG.length;
+    const era = ERAS_CONFIG[eraIdx];
+    const item = document.createElement('div');
+    item.className = 'bg-float-item';
+
+    // Распределяем строго по левому (2%..22%) и правому (76%..95%) полям десктопа
+    const isLeft = i % 2 === 0;
+    const leftPct = isLeft ? (2 + Math.random() * 19) : (76 + Math.random() * 19);
+    const sizePx = 44 + Math.random() * 34;
+    const durationSec = 22 + Math.random() * 20;
+    const delaySec = -Math.random() * 35;
+
+    item.style.left = `${leftPct}%`;
+    item.style.width = `${sizePx}px`;
+    item.style.height = `${sizePx}px`;
+    item.style.fontSize = `${Math.floor(sizePx * 0.6)}px`;
+    item.style.animationDuration = `${durationSec}s`;
+    item.style.animationDelay = `${delaySec}s`;
+
+    const img = new Image();
+    img.src = `assets/era_${eraIdx + 1}.webp`;
+    img.onload = () => {
+      item.innerHTML = '';
+      item.appendChild(img);
+    };
+    img.onerror = () => {
+      item.textContent = era.icon;
+    };
+
+    bgContainer.appendChild(item);
   }
 }
 
