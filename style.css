@@ -604,3 +604,16 @@ html, body {
 .ach-toast-icon {
   font-size: 26px;
 }
+.era-sprite {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px var(--accent));
+  animation: spriteFloat 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes spriteFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.04); }
+}
