@@ -580,3 +580,27 @@ html, body {
   font-weight: 600;
   cursor: pointer;
 }
+.ach-toast {
+  position: fixed;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 24px rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  transition: top 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: max-content;
+  max-width: 90%;
+}
+.ach-toast.show {
+  top: 14px;
+}
+.ach-toast-icon {
+  font-size: 26px;
+}
