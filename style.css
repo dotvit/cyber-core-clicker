@@ -721,3 +721,73 @@ html, body {
   font-size: 42px;
   filter: drop-shadow(0 0 18px rgba(232, 121, 249, 0.98));
 }
+.super-packet {
+  font-size: 42px;
+  filter: drop-shadow(0 0 18px rgba(232, 121, 249, 0.98));
+}
+
+.packet-banner {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translate(-50%, -10px) scale(0.94);
+  background: rgba(17, 24, 39, 0.95);
+  border: 1px solid var(--accent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), 0 0 14px var(--accent-glow);
+  border-radius: 14px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
+  width: max-content;
+  max-width: 92%;
+}
+
+.packet-banner.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.packet-banner-icon {
+  font-size: 24px;
+}
+
+.packet-banner-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.packet-banner-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.danger-btn {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.08s ease;
+}
+
+.danger-btn:hover,
+.danger-btn:active {
+  border-color: var(--overclock);
+  color: var(--text-main);
+  transform: scale(0.99);
+}
