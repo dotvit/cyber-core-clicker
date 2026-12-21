@@ -10,11 +10,13 @@ coreTarget.addEventListener('pointerdown', (e) => {
 
   state.score += gain;
   state.totalScore += gain;
+  state.totalClicks = (state.totalClicks || 0) + 1;
 
   if (!state.isOverclocked) {
     state.heat = Math.min(100, state.heat + 6.5);
     if (state.heat >= 100) {
       state.isOverclocked = true;
+      state.overclockCount = (state.overclockCount || 0) + 1;
       appEl.classList.add('overclock-active');
     }
   }
@@ -207,6 +209,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
     document.querySelector('.buy-controls').style.display = btn.dataset.tab === 'buildings' ? 'flex' : 'none';
     if (btn.dataset.tab === 'evolution') renderEvolutionTab();
+    if (btn.dataset.tab === 'achievements') renderAchievementsTab();
   });
 });
 
@@ -248,6 +251,7 @@ function gameLoop(now) {
     state.heat = Math.max(0, state.heat - 14 * dt);
   }
 
+  if (typeof checkAchievements === 'function') checkAchievements();
   updateAndDrawParticles();
   updateUI();
   requestAnimationFrame(gameLoop);
