@@ -79,6 +79,9 @@ const DRONE_COLORS = new Array(
   '#fb7185', '#fb923c', '#facc15', '#a3e635', '#34d399'
 );
 
+let droneAngle = 0;
+let lastDroneTime = performance.now() / 1000;
+
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = rect.width;
@@ -139,8 +142,6 @@ function drawLightningBolt(b) {
   ctx.stroke();
   ctx.restore();
 }
-let droneAngle = 0;
-let lastDroneTime = performance.now() / 1000;
 
 function drawOrbitalDrones(nowSec, cx, cy) {
   const dt = Math.min(0.1, Math.max(0, nowSec - lastDroneTime));
@@ -158,7 +159,7 @@ function drawOrbitalDrones(nowSec, cx, cy) {
   if (ownedBuildings.length === 0) return;
 
   ctx.save();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.strokeStyle = state.isOverclocked ? 'rgba(255, 59, 92, 0.16)' : 'rgba(255, 255, 255, 0.06)';
   ctx.lineWidth = 1;
   const orbitRadii = new Array(124, 150);
   orbitRadii.forEach(r => {
@@ -182,12 +183,12 @@ function drawOrbitalDrones(nowSec, cx, cy) {
 
     const dx = cx + Math.cos(angle) * orbitRx;
     const dy = cy + Math.sin(angle) * orbitRy;
-    const color = DRONE_COLORS[item.idx % DRONE_COLORS.length];
+    const color = state.isOverclocked ? '#ff3b5c' : DRONE_COLORS[item.idx % DRONE_COLORS.length];
     const radius = 12;
 
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.16;
+    ctx.globalAlpha = 0.18;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(dx, dy);
@@ -216,7 +217,6 @@ function drawOrbitalDrones(nowSec, cx, cy) {
     ctx.restore();
   });
 }
-
 
 function updateAndDrawParticles() {
   const w = canvas.width;
