@@ -11,16 +11,17 @@
   <div id="app">
     <header class="top-bar">
       <div class="currency-box">
-        <div class="currency-label">ВЫЧИСЛЕНИЯ (FLOPS)</div>
+        <div class="currency-label" data-i18n="flops">ВЫЧИСЛЕНИЯ (FLOPS)</div>
         <div id="score-display" class="score-value">0</div>
         <div class="stats-row">
-          <span>В сек: <b id="cps-display">0</b></span>
+          <span><span data-i18n="perSec">В сек:</span> <b id="cps-display">0</b></span>
           <span>•</span>
-          <span>Клик: <b id="cpc-display">1</b></span>
+          <span><span data-i18n="click">Клик:</span> <b id="cpc-display">1</b></span>
         </div>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:6px;">
         <button id="ad-boost-btn" class="boost-btn">🎬 x2 (2м)</button>
+        <button id="lb-btn" class="icon-btn" aria-label="Топ">🏆</button>
         <button id="sound-btn" class="icon-btn" aria-label="Звук">🔊</button>
       </div>
     </header>
@@ -42,24 +43,26 @@
         <div class="core-ring ring-outer"></div>
         <div class="core-ring ring-inner"></div>
         <div class="core-body">
+          <span class="chip-tier" id="tier-badge">MK-I</span>
           <div class="core-chip">
-            <span class="chip-tier" id="tier-badge">MK-I</span>
-            <div class="chip-icon">⚡</div>
+            <div class="chip-icon">📟</div>
           </div>
         </div>
       </div>
+
+      <div id="era-name-label" class="era-name-pill">MK-I • Старый калькулятор</div>
     </main>
 
     <section class="bottom-panel">
       <nav class="tabs-nav">
-        <button class="tab-btn active" data-tab="buildings">Здания</button>
-        <button class="tab-btn" data-tab="upgrades">Технологии <span id="upg-badge" class="badge" style="display:none">0</span></button>
-        <button class="tab-btn" data-tab="evolution">Эволюция</button>
-        <button class="tab-btn" data-tab="achievements">Ачивки</button>
+        <button class="tab-btn active" data-tab="buildings" data-i18n="tabBuildings">Здания</button>
+        <button class="tab-btn" data-tab="upgrades"><span data-i18n="tabUpgrades">Технологии</span> <span id="upg-badge" class="badge" style="display:none">0</span></button>
+        <button class="tab-btn" data-tab="evolution" data-i18n="tabEvolution">Эволюция</button>
+        <button class="tab-btn" data-tab="achievements" data-i18n="tabAchievements">Ачивки</button>
       </nav>
 
       <div class="buy-controls">
-        <span>Купить:</span>
+        <span data-i18n="buy">Купить:</span>
         <button class="mult-btn active" data-mult="1">x1</button>
         <button class="mult-btn" data-mult="10">x10</button>
         <button class="mult-btn" data-mult="100">x100</button>
@@ -87,18 +90,26 @@
     <div id="offline-modal" class="modal-backdrop" style="display:none;">
       <div class="modal-card">
         <div class="modal-icon">💤</div>
-        <h3>Серверы работали без вас!</h3>
-        <p class="item-desc">Пока вас не было, нейросеть накопила:</p>
+        <h3 data-i18n="offlineTitle">Серверы работали без вас!</h3>
+        <p class="item-desc" data-i18n="offlineDesc">Пока вас не было, нейросеть накопила:</p>
         <div id="offline-amount" class="offline-val">+0</div>
-        <button id="claim-ad-btn" class="action-btn ready">🎬 Забрать x2 за рекламу</button>
-        <button id="claim-normal-btn" class="secondary-btn">Забрать обычно</button>
+        <button id="claim-ad-btn" class="action-btn ready" data-i18n="claimAd">🎬 Забрать x2 за рекламу</button>
+        <button id="claim-normal-btn" class="secondary-btn" data-i18n="claimNormal">Забрать обычно</button>
+      </div>
+    </div>
+
+    <div id="lb-modal" class="modal-backdrop" style="display:none;">
+      <div class="modal-card">
+        <h3 data-i18n="lbTitle" style="margin-bottom:12px;">🏆 Таблица лидеров</h3>
+        <div id="lb-list" class="items-list" style="max-height:260px; overflow-y:auto; text-align:left;"></div>
+        <button id="close-lb-btn" class="secondary-btn" data-i18n="close" style="margin-top:12px;">Закрыть</button>
       </div>
     </div>
 
     <div id="ach-toast" class="ach-toast">
       <div id="ach-toast-icon" class="ach-toast-icon">🏆</div>
       <div>
-        <div style="font-size:10px; color:var(--gold); font-weight:800;">ДОСТИЖЕНИЕ ОТКРЫТО (+2%)</div>
+        <div style="font-size:10px; color:var(--gold); font-weight:800;" data-i18n="achUnlocked">ДОСТИЖЕНИЕ ОТКРЫТО (+2%)</div>
         <div id="ach-toast-title" style="font-size:13px; font-weight:700;">Название</div>
       </div>
     </div>
@@ -115,8 +126,5 @@
   <script src="leaderboard.js"></script>
   <script src="yandex_compliance.js"></script>
   <script src="game.js"></script>
-
-
-
 </body>
 </html>
