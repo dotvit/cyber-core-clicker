@@ -1,4 +1,4 @@
-const BUILDINGS_CONFIG = [
+const BUILDINGS_CONFIG = new Array(
   { id: 'cursor', name: 'Авто-скрипт', icon: '🖱️', baseCost: 15, baseCps: 0.5, baseClick: 0.2, growth: 1.15 },
   { id: 'cooler', name: 'Дополнительный кулер', icon: '❄️', baseCost: 100, baseCps: 4, baseClick: 1, growth: 1.15 },
   { id: 'gpu', name: 'Игровая видеокарта', icon: '📼', baseCost: 1100, baseCps: 32, baseClick: 0, growth: 1.15 },
@@ -19,8 +19,7 @@ const BUILDINGS_CONFIG = [
   { id: 'reality_sim', name: 'Квантовый кластер', icon: '⚛️', baseCost: 1.2e22, baseCps: 6.4e13, baseClick: 3e9, growth: 1.15 },
   { id: 'multiverse', name: 'IT-Технопарк (Силиконовый город)', icon: '🏙️', baseCost: 1.9e24, baseCps: 5.1e14, baseClick: 0, growth: 1.15 },
   { id: 'omega_ai', name: 'Глобальный Цифровой Холдинг', icon: '🏛️', baseCost: 5.4e26, baseCps: 4.3e15, baseClick: 8e10, growth: 1.15 }
-];
-
+);
 
 const state = {
   score: 0,
@@ -39,16 +38,18 @@ const state = {
   isOverclocked: false,
   buildings: {},
   purchasedUpgrades: {},
-  unlockedAchievements: {}
+  unlockedAchievements: {},
+  prestigePerks: {},
+  quest: null
 };
 
 BUILDINGS_CONFIG.forEach(b => { state.buildings[b.id] = 0; });
 
-const SUFFIXES = [
+const SUFFIXES = new Array(
   '', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc',
   'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg',
   'Uvg', 'Dvg', 'Tvg', 'Qavg', 'Qivg', 'Sxvg', 'Spvg', 'Ocvg', 'Novg', 'Tg'
-];
+);
 
 function formatNum(num) {
   if (!isFinite(num)) return '∞';
@@ -118,8 +119,23 @@ function getBulkCost(building, amount) {
 }
 
 function getMaxAffordable(building) {
-  const firstPrice = building.baseCost * Math.pow(building.growth, state.buildings[building.id]);
-  if (state.score < firstPrice) return { count: 1, cost: firstPrice };
-  const count = Math.max(1, Math.floor(Math.log(1 + (state.score * (building.growth - 1)) / firstPrice) / Math.log(building.growth)));
-  return { count, cost: getBulkCost(building, count) };
+  const owned = state.buildings[building.id] || 0;
+  const r = building.growth;
+  const firstPrice = building.baseCost * Math.pow(r, owned);
+
+  if (state.score < firstPrice) {
+    return { count: 1, cost: firstPrice, singleCost: firstPrice };
+  }
+
+  let count = Math.floor(Math.log(1 + (state.score * (r - 1)) / firstPrice) / Math.log(r));
+  count = Math.max(1, count);
+
+  while (count > 1 && getBulkCost(building, count) > state.score) {
+    count--;
+  }
+  while (getBulkCost(building, count + 1) <= state.score) {
+    count++;
+  }
+
+  return { count, cost: getBulkCost(building, count), singleCost: firstPrice };
 }
