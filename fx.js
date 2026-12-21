@@ -6,7 +6,9 @@ class SoundFX {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx && this.ctx.state === 'suspended' && !isAdPlaying && !isTabHidden) {
+      this.ctx.resume();
+    }
   }
 
   playTap(isCrit = false, isOverclock = false) {
@@ -59,7 +61,21 @@ const sfx = new SoundFX();
 const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
 const coreZone = document.getElementById('core-zone');
+
 const particles = [];
+const shockwaves = [];
+const bolts = [];
+const bgStars = Array.from({ length: 28 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  speed: 0.15 + Math.random() * 0.4,
+  size: 1 + Math.random() * 1.8
+}));
+
+const DRONE_COLORS = [
+  '#00f0ff', '#38bdf8', '#818cf8', '#a855f7', '#ec4899',
+  '#f43f5e', '#f97316', '#eab308', '#84cc16', '#10b981'
+];
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -69,9 +85,26 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
+function getAccentColor() {
+  return state.isOverclocked ? '#ff3b5c' : (ERAS_CONFIG[currentEraIndex]?.color || '#00f0ff');
+}
+
 function spawnParticles(x, y, count, isCrit) {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 10;
+  const color = isCrit ? '#fbbf24' : getAccentColor();
+
+  // Ударная волна от Ядра
+  if (shockwaves.length < 8) {
+    shockwaves.push({ x: cx, y: cy, radius: 56, maxRadius: isCrit ? 165 : 120, alpha: isCrit ? 0.75 : 0.45, color });
+  }
+
+  // Энергетическая молния от точки клика к центру Ядра
+  if (bolts.length < 6) {
+    bolts.push({ x1: x, y1: y, x2: cx, y2: cy, alpha: 1, color });
+  }
+
   if (particles.length > 90) return;
-  const color = state.isOverclocked ? '#ff3b5c' : (isCrit ? '#fbbf24' : '#00f0ff');
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 2 + Math.random() * (isCrit ? 6 : 4);
@@ -86,8 +119,125 @@ function spawnParticles(x, y, count, isCrit) {
   }
 }
 
+function drawLightningBolt(b) {
+  ctx.save();
+  ctx.strokeStyle = b.color;
+  ctx.shadowColor = b.color;
+  ctx.shadowBlur = 12;
+  ctx.lineWidth = 2.2;
+  ctx.globalAlpha = b.alpha;
+
+  ctx.beginPath();
+  ctx.moveTo(b.x1, b.y1);
+  const steps = 4;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const mx = b.x1 + (b.x2 - b.x1) * t + (Math.random() - 0.5) * 24;
+    const my = b.y1 + (b.y2 - b.y1) * t + (Math.random() - 0.5) * 24;
+    ctx.lineTo(mx, my);
+  }
+  ctx.lineTo(b.x2, b.y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOrbitalDrones(nowSec, cx, cy) {
+  let activeIndex = 0;
+  BUILDINGS_CONFIG.forEach((b, idx) => {
+    const count = state.buildings[b.id] || 0;
+    if (count <= 0) return;
+
+    const ring = activeIndex % 3;
+    const orbitR = 96 + ring * 18;
+    const speed = (state.isOverclocked ? 1.8 : 0.75) * (ring % 2 === 0 ? 1 : -1) + (idx * 0.04);
+    const angle = nowSec * speed + idx * 1.1;
+
+    const dx = cx + Math.cos(angle) * orbitR;
+    const dy = cy + Math.sin(angle) * (orbitR * 0.72); // Легкая 3D-перспектива орбиты
+    const color = state.isOverclocked ? '#ff3b5c' : DRONE_COLORS[idx % DRONE_COLORS.length];
+    const size = Math.min(5.5, 2.5 + Math.log10(count + 1) * 1.3);
+
+    // Энергетический луч от дрона к Ядру при активном автодоходе
+    if (activeIndex < 8) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.14;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Сам спутник-дрон
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(dx, dy, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    activeIndex++;
+  });
+}
+
 function updateAndDrawParticles() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2 + 10;
+  const nowSec = performance.now() / 1000;
+  const accent = getAccentColor();
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 1. Фоновый поток частиц (ускоряется в режиме Разгона)
+  const speedMult = state.isOverclocked ? 4.5 : (getCps() > 0 ? 1.4 : 0.5);
+  ctx.fillStyle = accent;
+  for (const s of bgStars) {
+    s.y -= s.speed * 0.006 * speedMult;
+    if (s.y < 0) { s.y = 1; s.x = Math.random(); }
+    ctx.globalAlpha = state.isOverclocked ? 0.35 : 0.16;
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 2. Орбитальные дроны вокруг Ядра
+  drawOrbitalDrones(nowSec, cx, cy);
+
+  // 3. Ударные волны
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.radius += 4.2;
+    sw.alpha -= 0.032;
+    if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
+      shockwaves.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = sw.alpha;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Энергетические молнии
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i];
+    drawLightningBolt(b);
+    b.alpha -= 0.12;
+    if (b.alpha <= 0) bolts.splice(i, 1);
+  }
+
+  // 5. Искры при клике
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
@@ -113,6 +263,7 @@ function spawnFloatingText(x, y, text, isCrit) {
   coreZone.appendChild(el);
   setTimeout(() => el.remove(), 750);
 }
+
 function triggerHaptic(ms = 12) {
   if (state.soundEnabled && navigator.vibrate) {
     try { navigator.vibrate(ms); } catch (e) {}
