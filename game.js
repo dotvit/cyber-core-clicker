@@ -1,21 +1,14 @@
-// Жёсткая блокировка масштабирования двойным тапом и щипком на мобильных (особенно iOS Safari)
-let lastTouchEnd = 0;
-document.addEventListener('touchend', (e) => {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 350) {
-    e.preventDefault();
-  }
-  lastTouchEnd = now;
-}, { passive: false });
-
-document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
-
 const appEl = document.getElementById('app');
 const coreTarget = document.getElementById('core-target');
 const buildingsListEl = document.getElementById('buildings-list');
 const upgradesListEl = document.getElementById('upgrades-list');
+const scoreDisplayEl = document.getElementById('score-display');
+const overclockBarEl = document.getElementById('overclock-bar');
+
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+let tapBounceTimer = null;
 
 coreTarget.addEventListener('pointerdown', (e) => {
   e.preventDefault();
@@ -40,25 +33,25 @@ coreTarget.addEventListener('pointerdown', (e) => {
     }
   }
 
-  coreTarget.classList.remove('tap-anim');
-  void coreTarget.offsetWidth;
+  // Лёгкая анимация нажатия без принудительного reflow (offsetWidth)
   coreTarget.classList.add('tap-anim');
+  clearTimeout(tapBounceTimer);
+  tapBounceTimer = setTimeout(() => coreTarget.classList.remove('tap-anim'), 65);
 
-  const rect = coreZone.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
+  // Мгновенно обновляем только цифры баланса и полоску нагрева
+  scoreDisplayEl.textContent = formatNum(state.score);
+  overclockBarEl.style.width = `${state.heat}%`;
 
-  spawnParticles(x, y, isCrit ? 14 : 7, isCrit);
+  const x = e.offsetX + coreTarget.offsetLeft;
+  const y = e.offsetY + coreTarget.offsetTop;
+
+  spawnParticles(x, y, isCrit ? 12 : 6, isCrit);
   spawnFloatingText(x, y - 15, `+${formatNum(gain)}${isCrit ? '!' : ''}`, isCrit);
   sfx.playTap(isCrit, state.isOverclocked);
 
-  if (isCrit) {
-    if (typeof triggerHaptic === 'function') triggerHaptic(14);
-    appEl.classList.remove('shake');
-    void appEl.offsetWidth;
-    appEl.classList.add('shake');
+  if (isCrit && typeof triggerHaptic === 'function') {
+    triggerHaptic(14);
   }
-  updateUI();
 });
 
 function renderBuildings() {
@@ -95,7 +88,7 @@ function buyBuilding(b) {
     state.buildings[b.id] += res.count;
     advanceQuest('buildings', res.count);
     sfx.playBuy();
-    updateUI();
+    updateUI(true);
   }
 }
 
@@ -121,7 +114,7 @@ function buyUpgrade(u, silent = false) {
   if (!silent) {
     sfx.playBuy();
     renderUpgrades();
-    updateUI();
+    updateUI(true);
   }
   return true;
 }
@@ -135,7 +128,7 @@ function buyAllUpgrades() {
   if (boughtAny) {
     sfx.playBuy();
     renderUpgrades();
-    updateUI();
+    updateUI(true);
   }
 }
 
@@ -154,7 +147,7 @@ function renderUpgrades() {
   `;
   document.getElementById('buy-all-upg-btn')?.addEventListener('click', buyAllUpgrades);
 
-    unlocked.slice(0, 25).forEach(u => {
+  unlocked.slice(0, 25).forEach(u => {
     const card = document.createElement('div');
     card.className = 'item-card';
     card.id = `upg-${u.id}`;
@@ -175,10 +168,11 @@ function renderUpgrades() {
     card.addEventListener('click', () => buyUpgrade(u));
     upgradesListEl.appendChild(card);
   });
-
 }
-function updateUI() {
-  document.getElementById('score-display').textContent = formatNum(state.score);
+let lastShopSyncTime = 0;
+
+function updateUI(forceShop = false) {
+  scoreDisplayEl.textContent = formatNum(state.score);
   document.getElementById('cps-display').textContent = formatNum(getCps());
 
   const superLeft = typeof superClickEndTime !== 'undefined' ? Math.max(0, Math.ceil((superClickEndTime - Date.now()) / 1000)) : 0;
@@ -186,7 +180,7 @@ function updateUI() {
   cpcEl.textContent = formatNum(getClickPower()) + (superLeft > 0 ? ` (💎x50: ${superLeft}s)` : '');
   cpcEl.style.color = superLeft > 0 ? '#e879f9' : '';
 
-  document.getElementById('overclock-bar').style.width = `${state.heat}%`;
+  overclockBarEl.style.width = `${state.heat}%`;
   document.getElementById('overclock-status').textContent = state.isOverclocked ? t('overclockActive') : t('tempCore');
   document.getElementById('overclock-mult').textContent = state.isOverclocked ? `x${state.overclockMult} ${t('income')}` : 'x1';
 
@@ -197,7 +191,11 @@ function updateUI() {
     if (typeof triggerHaptic === 'function') triggerHaptic(35);
   }
 
-    const nameLabel = document.getElementById('era-name-label');
+  const nowMs = performance.now();
+  if (!forceShop && nowMs - lastShopSyncTime < 120) return;
+  lastShopSyncTime = nowMs;
+
+  const nameLabel = document.getElementById('era-name-label');
   if (nameLabel) {
     const curEra = ERAS_CONFIG[currentEraIndex];
     const nextEra = ERAS_CONFIG[currentEraIndex + 1];
@@ -209,7 +207,6 @@ function updateUI() {
       nameLabel.textContent = `${curEra.tier} • ${eraTitle} (MAX)`;
     }
   }
-
 
   const boostBtn = document.getElementById('ad-boost-btn');
   if (boostBtn) {
@@ -242,13 +239,12 @@ function updateUI() {
     document.getElementById(`name-${b.id}`).textContent = isDiscovered ? getBuildingName(b) : '???';
     document.getElementById(`count-${b.id}`).textContent = owned;
 
-        if (isDiscovered) {
+    if (isDiscovered) {
       const qtyPrefix = res.count > 1 ? `(${res.count} ${t('pcs')}) ` : '';
       document.getElementById(`desc-${b.id}`).textContent = `${qtyPrefix}+${formatNum(totalGainCps)}/${t('sec')}`;
     } else {
       document.getElementById(`desc-${b.id}`).textContent = t('needMoreFlops');
     }
-
 
     document.getElementById(`qty-${b.id}`).textContent = state.buyMult === 'max' ? `MAX (x${res.count})` : `x${res.count}`;
     document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
@@ -292,6 +288,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelector('.buy-controls').style.display = btn.dataset.tab === 'buildings' ? 'flex' : 'none';
     if (btn.dataset.tab === 'evolution') renderEvolutionTab();
     if (btn.dataset.tab === 'achievements') renderAchievementsTab();
+    updateUI(true);
   });
 });
 
@@ -300,7 +297,7 @@ document.querySelectorAll('.mult-btn').forEach(btn => {
     document.querySelectorAll('.mult-btn').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
     state.buyMult = btn.dataset.mult === 'max' ? 'max' : Number(btn.dataset.mult);
-    updateUI();
+    updateUI(true);
   });
 });
 
@@ -336,7 +333,7 @@ function gameLoop(now) {
 
   if (typeof checkAchievements === 'function') checkAchievements();
   updateAndDrawParticles();
-  updateUI();
+  updateUI(false);
   requestAnimationFrame(gameLoop);
 }
 
@@ -349,5 +346,5 @@ if (typeof initDesktopBackdrop === 'function') initDesktopBackdrop();
 initYandexSDK();
 renderBuildings();
 renderUpgrades();
-updateUI();
+updateUI(true);
 requestAnimationFrame(gameLoop);
