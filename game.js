@@ -181,17 +181,19 @@ function updateUI() {
     if (typeof triggerHaptic === 'function') triggerHaptic(35);
   }
 
-  const nameLabel = document.getElementById('era-name-label');
+    const nameLabel = document.getElementById('era-name-label');
   if (nameLabel) {
     const curEra = ERAS_CONFIG[currentEraIndex];
     const nextEra = ERAS_CONFIG[currentEraIndex + 1];
+    const eraTitle = getEraName(currentEraIndex);
     if (nextEra) {
       const pct = Math.min(99, Math.floor((state.totalScore / nextEra.req) * 100));
-      nameLabel.textContent = `${curEra.tier} • ${curEra.name} (${pct}%)`;
+      nameLabel.textContent = `${curEra.tier} • ${eraTitle} (${pct}%)`;
     } else {
-      nameLabel.textContent = `${curEra.tier} • ${curEra.name} (MAX)`;
+      nameLabel.textContent = `${curEra.tier} • ${eraTitle} (MAX)`;
     }
   }
+
 
   const boostBtn = document.getElementById('ad-boost-btn');
   if (boostBtn) {
@@ -224,12 +226,13 @@ function updateUI() {
     document.getElementById(`name-${b.id}`).textContent = isDiscovered ? getBuildingName(b) : '???';
     document.getElementById(`count-${b.id}`).textContent = owned;
 
-    if (isDiscovered) {
-      const qtyPrefix = res.count > 1 ? `(${res.count} шт) ` : '';
-      document.getElementById(`desc-${b.id}`).textContent = `${qtyPrefix}+${formatNum(totalGainCps)}/сек`;
+        if (isDiscovered) {
+      const qtyPrefix = res.count > 1 ? `(${res.count} ${t('pcs')}) ` : '';
+      document.getElementById(`desc-${b.id}`).textContent = `${qtyPrefix}+${formatNum(totalGainCps)}/${t('sec')}`;
     } else {
       document.getElementById(`desc-${b.id}`).textContent = t('needMoreFlops');
     }
+
 
     document.getElementById(`qty-${b.id}`).textContent = state.buyMult === 'max' ? `MAX (x${res.count})` : `x${res.count}`;
     document.getElementById(`cost-${b.id}`).textContent = formatNum(res.cost);
