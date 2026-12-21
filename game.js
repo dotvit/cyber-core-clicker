@@ -8,10 +8,11 @@ const overclockBarEl = document.getElementById('overclock-bar');
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
+const isDesktopPointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 let tapBounceTimer = null;
 
-coreTarget.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
+function handleCoreTap(e) {
+  if (e && e.cancelable) e.preventDefault();
   const isCrit = Math.random() < state.critChance;
   const gain = getClickPower() * (isCrit ? state.critMult : 1);
 
@@ -33,9 +34,12 @@ coreTarget.addEventListener('pointerdown', (e) => {
     }
   }
 
-  coreTarget.classList.add('tap-anim');
-  clearTimeout(tapBounceTimer);
-  tapBounceTimer = setTimeout(() => coreTarget.classList.remove('tap-anim'), 65);
+  // Пружинящая анимация сжатия Ядра только на ПК, чтобы не грузить iOS Safari
+  if (isDesktopPointer) {
+    coreTarget.classList.add('tap-anim');
+    clearTimeout(tapBounceTimer);
+    tapBounceTimer = setTimeout(() => coreTarget.classList.remove('tap-anim'), 65);
+  }
 
   scoreDisplayEl.textContent = formatNum(state.score);
   overclockBarEl.style.width = `${state.heat}%`;
@@ -43,13 +47,18 @@ coreTarget.addEventListener('pointerdown', (e) => {
   const x = cachedCoreCenter.x + (Math.random() - 0.5) * 70;
   const y = cachedCoreCenter.y + (Math.random() - 0.5) * 50;
 
-  spawnParticles(x, y, isCrit ? 10 : 5, isCrit);
+  spawnParticles(x, y, isCrit ? 8 : 4, isCrit);
   spawnFloatingText(x, y - 16, `+${formatNum(gain)}${isCrit ? '!' : ''}`, isCrit);
   sfx.playTap(isCrit, state.isOverclocked);
 
-  if (typeof triggerHaptic === 'function') {
-    triggerHaptic(isCrit ? 16 : 8);
+  if (isCrit && typeof triggerHaptic === 'function') {
+    triggerHaptic(14);
   }
+}
+
+coreTarget.addEventListener('touchstart', handleCoreTap, { passive: false });
+coreTarget.addEventListener('mousedown', (e) => {
+  if (e.button === 0) handleCoreTap(e);
 });
 
 function renderBuildings() {
@@ -362,3 +371,5 @@ renderBuildings();
 renderUpgrades();
 updateUI(true);
 requestAnimationFrame(gameLoop);
+
+
