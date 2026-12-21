@@ -35,6 +35,7 @@ const state = {
   overclockMult: 5,
   buyMult: 1,
   soundEnabled: true,
+  vibroEnabled: localStorage.getItem('cyber_core_vibro') !== 'false',
   heat: 0,
   isOverclocked: false,
   buildings: {},
